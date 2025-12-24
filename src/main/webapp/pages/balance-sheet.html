@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>资产负债表 - 小微企业财务管理系统</title>
+    <link rel="stylesheet" href="../../../smartaccount-frontend/static/dashboard.css">
+    <link rel="stylesheet" href="../../../smartaccount-frontend/static/css/balance-sheet.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <!-- 顶部导航栏 -->
+        <header class="header">
+            <div class="header-content">
+                <div class="logo">
+                    <h1>财务管理系统</h1>
+                </div>
+                <nav class="nav">
+                    <ul>
+                        <li><a href="../../../smartaccount-frontend/static/dashboard.html">首页</a></li>
+                        <li><a href="account-management.html">会计科目</a></li>
+                        <li><a href="transaction-posting.html">交易过账</a></li>
+                        <li><a href="reconciliation.html">对账管理</a></li>
+                        <li><a href="balance-sheet.html" class="active">资产负债表</a></li>
+                        <li><a href="supplier-management.html">供应商管理</a></li>
+                        <li><a href="purchase-order.html">采购订单</a></li>
+                        <li><a href="customer-management.html">客户管理</a></li>
+                        <li><a href="sales-invoice.html">销售单据</a></li>
+                    </ul>
+                </nav>
+                <div class="user-info">
+                    <span id="currentUser">管理员</span>
+                    <a href="login.html" id="logoutBtn">退出</a>
+                </div>
+            </div>
+        </header>
+
+        <!-- 主要内容区域 -->
+        <main class="main-content">
+            <div class="page-header">
+                <h2><i class="fas fa-balance-scale-right"></i> 资产负债表</h2>
+                <p>反映企业在特定日期的财务状况</p>
+            </div>
+
+            <!-- 报表设置区域 -->
+            <section class="report-setup">
+                <div class="setup-container">
+                    <div class="setup-form">
+                        <div class="form-item">
+                            <label for="reportDate">
+                                <i class="fas fa-calendar-alt"></i> 报表日期
+                            </label>
+                            <input type="date" id="reportDate" required>
+                        </div>
+                        <div class="form-item">
+                            <label for="reportType">
+                                <i class="fas fa-file-alt"></i> 报表类型
+                            </label>
+                            <select id="reportType">
+                                <option value="monthly">月度报表</option>
+                                <option value="quarterly">季度报表</option>
+                                <option value="yearly">年度报表</option>
+                            </select>
+                        </div>
+                        <div class="form-actions">
+                            <button id="generateReport" class="btn btn-primary">
+                                <i class="fas fa-chart-pie"></i> 生成报表
+                            </button>
+                            <button id="refreshData" class="btn btn-secondary">
+                                <i class="fas fa-sync-alt"></i> 刷新数据
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 报表状态区域 -->
+            <section class="report-status" id="reportStatus" style="display: none;">
+                <div class="status-header">
+                    <h3><i class="fas fa-info-circle"></i> 报表状态</h3>
+                    <div class="balance-check" id="balanceCheck">
+                        <span class="check-label">平衡检查：</span>
+                        <span class="check-status" id="checkStatus">
+                            <i class="fas fa-spinner fa-spin"></i> 检查中...
+                        </span>
+                    </div>
+                </div>
+                <div class="status-summary" id="statusSummary">
+                    <!-- 报表摘要信息将动态生成 -->
+                </div>
+            </section>
+
+            <!-- 资产负债表主体 -->
+            <section class="balance-sheet-container" id="balanceSheetContainer" style="display: none;">
+                <div class="sheet-header">
+                    <h1>资产负债表</h1>
+                    <div class="sheet-info">
+                        <div class="info-item">
+                            <span class="label">编制单位：</span>
+                            <span class="value">小微企业</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="label">报表日期：</span>
+                            <span class="value" id="sheetDate">2024-01-31</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="label">金额单位：</span>
+                            <span class="value">人民币元</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="sheet-content">
+                    <div class="sheet-tables">
+                        <!-- 资产部分 -->
+                        <div class="table-section assets-section">
+                            <div class="section-header">
+                                <h3><i class="fas fa-arrow-up text-success"></i> 资产</h3>
+                                <div class="section-total">
+                                    <span class="total-label">资产总计：</span>
+                                    <span class="total-value" id="totalAssets">¥0.00</span>
+                                </div>
+                            </div>
+                            <div class="table-wrapper">
+                                <table class="balance-table">
+                                    <thead>
+                                        <tr>
+                                            <th class="account-code">科目编码</th>
+                                            <th class="account-name">科目名称</th>
+                                            <th class="account-type">类型</th>
+                                            <th class="account-balance">期末余额</th>
+                                            <th class="actions">操作</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="assetsBody">
+                                        <!-- 资产科目数据将动态加载 -->
+                                    </tbody>
+                                    <tfoot>
+                                        <tr class="total-row">
+                                            <td colspan="3">资产总计</td>
+                                            <td class="total-amount" id="assetsTotal">¥0.00</td>
+                                            <td></td>
+                                        </tr>
+                                    </tfoot>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- 负债和所有者权益部分 -->
+                        <div class="table-section liabilities-equity-section">
+                            <div class="section-header">
+                                <h3><i class="fas fa-arrow-down text-danger"></i> 负债和所有者权益</h3>
+                                <div class="section-total">
+                                    <span class="total-label">负债和所有者权益总计：</span>
+                                    <span class="total-value" id="totalLiabilitiesEquity">¥0.00</span>
+                                </div>
+                            </div>
+
+                            <!-- 负债部分 -->
+                            <div class="subsection">
+                                <div class="subsection-header">
+                                    <h4><i class="fas fa-minus-circle text-warning"></i> 负债</h4>
+                                    <div class="subsection-total">
+                                        <span class="total-label">负债合计：</span>
+                                        <span class="total-value" id="totalLiabilities">¥0.00</span>
+                                    </div>
+                                </div>
+                                <div class="table-wrapper">
+                                    <table class="balance-table">
+                                        <thead>
+                                            <tr>
+                                                <th class="account-code">科目编码</th>
+                                                <th class="account-name">科目名称</th>
+                                                <th class="account-type">类型</th>
+                                                <th class="account-balance">期末余额</th>
+                                                <th class="actions">操作</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="liabilitiesBody">
+                                            <!-- 负债科目数据将动态加载 -->
+                                        </tbody>
+                                        <tfoot>
+                                            <tr class="total-row">
+                                                <td colspan="3">负债合计</td>
+                                                <td class="total-amount" id="liabilitiesTotal">¥0.00</td>
+                                                <td></td>
+                                            </tr>
+                                        </tfoot>
+                                    </table>
+                                </div>
+                            </div>
+
+                            <!-- 所有者权益部分 -->
+                            <div class="subsection">
+                                <div class="subsection-header">
+                                    <h4><i class="fas fa-plus-circle text-info"></i> 所有者权益</h4>
+                                    <div class="subsection-total">
+                                        <span class="total-label">所有者权益合计：</span>
+                                        <span class="total-value" id="totalEquity">¥0.00</span>
+                                    </div>
+                                </div>
+                                <div class="table-wrapper">
+                                    <table class="balance-table">
+                                        <thead>
+                                            <tr>
+                                                <th class="account-code">科目编码</th>
+                                                <th class="account-name">科目名称</th>
+                                                <th class="account-type">类型</th>
+                                                <th class="account-balance">期末余额</th>
+                                                <th class="actions">操作</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="equityBody">
+                                            <!-- 所有者权益科目数据将动态加载 -->
+                                        </tbody>
+                                        <tfoot>
+                                            <tr class="total-row">
+                                                <td colspan="3">所有者权益合计</td>
+                                                <td class="total-amount" id="equityTotal">¥0.00</td>
+                                                <td></td>
+                                            </tr>
+                                            <tr class="total-row grand-total">
+                                                <td colspan="3">负债和所有者权益总计</td>
+                                                <td class="total-amount" id="liabilitiesEquityTotal">¥0.00</td>
+                                                <td></td>
+                                            </tr>
+                                        </tfoot>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 报表操作区域 -->
+            <section class="report-actions" id="reportActions" style="display: none;">
+                <div class="actions-container">
+                    <button id="printReport" class="btn btn-secondary">
+                        <i class="fas fa-print"></i> 打印报表
+                    </button>
+                    <button id="exportPDF" class="btn btn-secondary">
+                        <i class="fas fa-file-pdf"></i> 导出PDF
+                    </button>
+                    <button id="exportExcel" class="btn btn-secondary">
+                        <i class="fas fa-file-excel"></i> 导出Excel
+                    </button>
+                    <button id="viewAccounts" class="btn btn-primary">
+                        <i class="fas fa-list"></i> 查看科目余额
+                    </button>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- 差额提示对话框 -->
+    <div class="modal" id="imbalanceModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-exclamation-triangle text-warning"></i> 报表不平衡</h3>
+                <span class="close">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="imbalance-info">
+                    <p>资产负债表不平衡，请检查科目余额设置。</p>
+                    <div class="imbalance-details">
+                        <div class="detail-row">
+                            <span class="label">资产总计：</span>
+                            <span class="value assets" id="modalAssetsTotal">¥0.00</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="label">负债和所有者权益总计：</span>
+                            <span class="value liabilities-equity" id="modalLiabilitiesEquityTotal">¥0.00</span>
+                        </div>
+                        <div class="detail-row imbalance">
+                            <span class="label">差额：</span>
+                            <span class="value" id="modalDifference">¥0.00</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="imbalance-suggestions">
+                    <h4><i class="fas fa-lightbulb"></i> 建议操作：</h4>
+                    <ul>
+                        <li>检查各科目余额是否正确</li>
+                        <li>确认所有交易已正确过账</li>
+                        <li>验证期初余额设置是否准确</li>
+                    </ul>
+                </div>
+                <div class="modal-actions">
+                    <button class="btn btn-secondary" id="closeModal">稍后处理</button>
+                    <button class="btn btn-primary" id="goToAccounts">
+                        <i class="fas fa-arrow-right"></i> 查看科目余额
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 科目详情模态框 -->
+    <div class="modal" id="accountDetailModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>科目详情</h3>
+                <span class="close">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="account-detail-info">
+                    <div class="detail-item">
+                        <label>科目编码：</label>
+                        <span id="detailAccountCode"></span>
+                    </div>
+                    <div class="detail-item">
+                        <label>科目名称：</label>
+                        <span id="detailAccountName"></span>
+                    </div>
+                    <div class="detail-item">
+                        <label>科目类型：</label>
+                        <span id="detailAccountType"></span>
+                    </div>
+                    <div class="detail-item">
+                        <label>期末余额：</label>
+                        <span id="detailAccountBalance"></span>
+                    </div>
+                    <div class="detail-item">
+                        <label>余额方向：</label>
+                        <span id="detailBalanceDirection"></span>
+                    </div>
+                </div>
+                <div class="account-transactions">
+                    <h4>相关交易记录</h4>
+                    <div class="transaction-list">
+                        <!-- 相关交易将动态加载 -->
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="closeDetailModal">关闭</button>
+                <button class="btn btn-primary" id="editAccount">编辑科目</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 加载提示 -->
+    <div class="loading-overlay" id="loading">
+        <div class="loading-spinner">
+            <i class="fas fa-spinner fa-spin"></i>
+            <p>生成报表中...</p>
+        </div>
+    </div>
+
+    <!-- 提示消息 -->
+    <div class="toast" id="toast">
+        <div class="toast-content">
+            <i class="fas fa-check-circle"></i>
+            <span id="toast-message">操作成功</span>
+        </div>
+    </div>
+
+    <!-- 提示消息 -->
+    <div id="message" class="message"></div>
+
+    <!-- 引入JavaScript文件 -->
+    <script src="../lib/axios.min.js"></script>
+    <script src="../../../smartaccount-frontend/static/js/balance-sheet.js"></script>
+</body>
+</html>

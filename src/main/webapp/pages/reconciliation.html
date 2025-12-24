@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>对账管理 - 小微企业财务管理系统</title>
+    <link rel="stylesheet" href="../../../smartaccount-frontend/static/dashboard.css">
+    <link rel="stylesheet" href="../../../smartaccount-frontend/static/css/reconciliation.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <!-- 顶部导航栏 -->
+        <header class="header">
+            <div class="header-content">
+                <div class="logo">
+                    <h1>财务管理系统</h1>
+                </div>
+                <nav class="nav">
+                    <ul>
+                        <li><a href="../../../smartaccount-frontend/static/dashboard.html">首页</a></li>
+                        <li><a href="account-management.html">会计科目</a></li>
+                        <li><a href="transaction-posting.html">交易过账</a></li>
+                        <li><a href="reconciliation.html" class="active">对账管理</a></li>
+                        <li><a href="balance-sheet.html">资产负债表</a></li>
+                        <li><a href="supplier-management.html">供应商管理</a></li>
+                        <li><a href="purchase-order.html">采购订单</a></li>
+                        <li><a href="customer-management.html">客户管理</a></li>
+                        <li><a href="sales-invoice.html">销售单据</a></li>
+                    </ul>
+                </nav>
+                <div class="user-info">
+                    <span id="currentUser">管理员</span>
+                    <a href="login.html" id="logoutBtn">退出</a>
+                </div>
+            </div>
+        </header>
+
+        <!-- 主要内容区域 -->
+        <main class="main-content">
+            <div class="page-header">
+                <h2><i class="fas fa-balance-scale"></i> 对账管理</h2>
+                <p>核对企业账目与银行账目，确保账实相符</p>
+            </div>
+
+            <!-- 对账设置区域 -->
+            <section class="reconciliation-setup">
+                <div class="setup-header">
+                    <h3><i class="fas fa-cog"></i> 对账设置</h3>
+                </div>
+
+                <div class="setup-form">
+                    <div class="form-row">
+                        <div class="form-item">
+                            <label for="accountSelect">
+                                <i class="fas fa-university"></i> 选择账户
+                            </label>
+                            <select id="accountSelect" required>
+                                <option value="">请选择账户</option>
+                            </select>
+                        </div>
+
+                        <div class="form-item">
+                            <label for="reconciliationDate">
+                                <i class="fas fa-calendar-alt"></i> 结账日期
+                            </label>
+                            <input type="date" id="reconciliationDate" required>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-item">
+                            <label for="openingBalance">
+                                <i class="fas fa-coins"></i> 期初余额
+                            </label>
+                            <div class="balance-input">
+                                <span class="currency">¥</span>
+                                <input type="number"
+                                       id="openingBalance"
+                                       step="0.01"
+                                       readonly
+                                       placeholder="0.00">
+                            </div>
+                        </div>
+
+                        <div class="form-item">
+                            <label for="closingBalance">
+                                <i class="fas fa-calculator"></i> 期末余额
+                            </label>
+                            <div class="balance-input">
+                                <span class="currency">¥</span>
+                                <input type="number"
+                                       id="closingBalance"
+                                       step="0.01"
+                                       placeholder="请输入期末余额">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button id="startReconciliation" class="btn btn-primary">
+                            <i class="fas fa-play"></i> 开始对账
+                        </button>
+                        <button id="refreshAccount" class="btn btn-secondary">
+                            <i class="fas fa-sync-alt"></i> 刷新账户
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 对账进度和差额显示 -->
+            <section class="reconciliation-summary" id="reconciliationSummary" style="display: none;">
+                <div class="summary-header">
+                    <h3><i class="fas fa-chart-line"></i> 对账进度</h3>
+                    <div class="balance-status" id="balanceStatus">
+                        <span class="status-label">差额：</span>
+                        <span class="status-value" id="differenceAmount">¥0.00</span>
+                        <span class="status-badge" id="statusBadge">未平衡</span>
+                    </div>
+                </div>
+
+                <div class="summary-content">
+                    <div class="summary-item">
+                        <div class="item-label">借方已选总额</div>
+                        <div class="item-value debit" id="selectedDebitTotal">¥0.00</div>
+                    </div>
+                    <div class="summary-item">
+                        <div class="item-label">贷方已选总额</div>
+                        <div class="item-value credit" id="selectedCreditTotal">¥0.00</div>
+                    </div>
+                    <div class="summary-item">
+                        <div class="item-label">差额</div>
+                        <div class="item-value" id="totalDifference">¥0.00</div>
+                    </div>
+                </div>
+
+                <div class="summary-actions">
+                    <button id="completeReconciliation"
+                            class="btn btn-success"
+                            disabled>
+                        <i class="fas fa-check"></i> 完成对账
+                    </button>
+                </div>
+            </section>
+
+            <!-- 待对账交易列表 -->
+            <section class="transactions-section" id="transactionsSection" style="display: none;">
+                <div class="transactions-header">
+                    <h3><i class="fas fa-list"></i> 待对账交易</h3>
+                    <div class="transaction-controls">
+                        <button id="selectAllDebit" class="btn btn-sm btn-secondary">
+                            <i class="fas fa-check-square"></i> 全选借方
+                        </button>
+                        <button id="selectAllCredit" class="btn btn-sm btn-secondary">
+                            <i class="fas fa-check-square"></i> 全选贷方
+                        </button>
+                        <button id="clearSelection" class="btn btn-sm btn-secondary">
+                            <i class="fas fa-times"></i> 清空选择
+                        </button>
+                    </div>
+                </div>
+
+                <div class="transactions-container">
+                    <!-- 借方交易 -->
+                    <div class="transaction-group">
+                        <div class="group-header">
+                            <h4><i class="fas fa-arrow-up" style="color: #28a745;"></i> 借方交易</h4>
+                            <span class="group-count" id="debitCount">0 笔</span>
+                        </div>
+                        <div class="table-wrapper">
+                            <table class="transaction-table">
+                                <thead>
+                                    <tr>
+                                        <th width="40">
+                                            <input type="checkbox" id="selectAllDebitCheckbox">
+                                        </th>
+                                        <th>日期</th>
+                                        <th>交易编号</th>
+                                        <th>摘要</th>
+                                        <th>对方账户</th>
+                                        <th>金额</th>
+                                        <th>状态</th>
+                                        <th>操作</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="debitTransactionsBody">
+                                    <!-- 借方交易数据将动态加载 -->
+                                </tbody>
+                            </table>
+                            <div class="empty-state" id="debitEmpty" style="display: none;">
+                                <i class="fas fa-inbox"></i>
+                                <p>暂无借方交易</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 贷方交易 -->
+                    <div class="transaction-group">
+                        <div class="group-header">
+                            <h4><i class="fas fa-arrow-down" style="color: #dc3545;"></i> 贷方交易</h4>
+                            <span class="group-count" id="creditCount">0 笔</span>
+                        </div>
+                        <div class="table-wrapper">
+                            <table class="transaction-table">
+                                <thead>
+                                    <tr>
+                                        <th width="40">
+                                            <input type="checkbox" id="selectAllCreditCheckbox">
+                                        </th>
+                                        <th>日期</th>
+                                        <th>交易编号</th>
+                                        <th>摘要</th>
+                                        <th>对方账户</th>
+                                        <th>金额</th>
+                                        <th>状态</th>
+                                        <th>操作</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="creditTransactionsBody">
+                                    <!-- 贷方交易数据将动态加载 -->
+                                </tbody>
+                            </table>
+                            <div class="empty-state" id="creditEmpty" style="display: none;">
+                                <i class="fas fa-inbox"></i>
+                                <p>暂无贷方交易</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 对账报告 -->
+            <section class="reconciliation-report" id="reconciliationReport" style="display: none;">
+                <div class="report-header">
+                    <h3><i class="fas fa-file-alt"></i> 对账报告</h3>
+                    <div class="report-actions">
+                        <button id="printReport" class="btn btn-secondary">
+                            <i class="fas fa-print"></i> 打印报告
+                        </button>
+                        <button id="exportReport" class="btn btn-secondary">
+                            <i class="fas fa-download"></i> 导出报告
+                        </button>
+                    </div>
+                </div>
+
+                <div class="report-content" id="reportContent">
+                    <!-- 对账报告内容将动态生成 -->
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- 确认对话框 -->
+    <div class="modal" id="confirmModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>确认完成对账</h3>
+                <span class="close">&times;</span>
+            </div>
+            <div class="modal-body">
+                <p>确定要完成对账吗？对账完成后将生成对账报告。</p>
+                <div class="confirm-details">
+                    <div class="detail-row">
+                        <span>对账账户：</span>
+                        <span id="confirmAccount"></span>
+                    </div>
+                    <div class="detail-row">
+                        <span>结账日期：</span>
+                        <span id="confirmDate"></span>
+                    </div>
+                    <div class="detail-row">
+                        <span>借方总额：</span>
+                        <span id="confirmDebitTotal" class="debit"></span>
+                    </div>
+                    <div class="detail-row">
+                        <span>贷方总额：</span>
+                        <span id="confirmCreditTotal" class="credit"></span>
+                    </div>
+                    <div class="detail-row">
+                        <span>差额：</span>
+                        <span id="confirmDifference" class="balanced"></span>
+                    </div>
+                </div>
+                <div class="warning-box">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <span>对账完成后不可撤销，请仔细核对数据</span>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="cancelConfirm">取消</button>
+                <button class="btn btn-success" id="confirmComplete">
+                    <i class="fas fa-check"></i> 确认完成
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 加载提示 -->
+    <div class="loading-overlay" id="loading">
+        <div class="loading-spinner">
+            <i class="fas fa-spinner fa-spin"></i>
+            <p>加载中...</p>
+        </div>
+    </div>
+
+    <!-- 提示消息 -->
+    <div class="toast" id="toast">
+        <div class="toast-content">
+            <i class="fas fa-check-circle"></i>
+            <span id="toast-message">操作成功</span>
+        </div>
+    </div>
+
+    <!-- 提示消息 -->
+    <div id="message" class="message"></div>
+
+    <!-- 引入JavaScript文件 -->
+    <script src="../lib/axios.min.js"></script>
+    <script src="../../../smartaccount-frontend/static/js/reconciliation.js"></script>
+</body>
+</html>

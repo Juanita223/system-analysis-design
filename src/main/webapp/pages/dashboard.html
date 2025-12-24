@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>系统首页 - 小微企业财��管理系统</title>
+    <link rel="stylesheet" href="../../../smartaccount-frontend/static/css/dashboard.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <!-- 顶部导航栏 -->
+        <header class="header">
+            <div class="header-content">
+                <div class="logo">
+                    <h1>财务管理系统</h1>
+                </div>
+                <nav class="main-nav">
+                    <div class="nav-group">
+                        <h4>账务处理</h4>
+                        <ul>
+                            <li><a href="account-management.html"><i class="fas fa-book"></i> 会计科目</a></li>
+                            <li><a href="transaction-posting.html"><i class="fas fa-exchange-alt"></i> 交易过账</a></li>
+                            <li><a href="reconciliation.html"><i class="fas fa-balance-scale"></i> 对账管理</a></li>
+                        </ul>
+                    </div>
+                    <div class="nav-group">
+                        <h4>报表管理</h4>
+                        <ul>
+                            <li><a href="balance-sheet.html"><i class="fas fa-chart-line"></i> 资产负债表</a></li>
+                            <li><a href="profit-loss.html"><i class="fas fa-chart-bar"></i> 损益表</a></li>
+                            <li><a href="cash-flow.html"><i class="fas fa-water"></i> 现金流量表</a></li>
+                            <li><a href="financial-analysis.html"><i class="fas fa-chart-pie"></i> 财务分析</a></li>
+                        </ul>
+                    </div>
+                    <div class="nav-group">
+                        <h4>供应商/客户管理</h4>
+                        <ul>
+                            <li><a href="supplier-management.html"><i class="fas fa-truck"></i> 供应商管理</a></li>
+                            <li><a href="purchase-order.html"><i class="fas fa-shopping-cart"></i> 采购订单</a></li>
+                            <li><a href="customer-sales.html"><i class="fas fa-users"></i> 客户管理</a></li>
+                            <li><a href="sales-invoice.html"><i class="fas fa-file-invoice-dollar"></i> 销售单据</a></li>
+                        </ul>
+                    </div>
+                    <div class="nav-group">
+                        <h4>员工管理</h4>
+                        <ul>
+                            <li><a href="employee-management.html"><i class="fas fa-user-tie"></i> 员工管理</a></li>
+                            <li><a href="role-permission.html"><i class="fas fa-shield-alt"></i> 角色权限</a></li>
+                            <li><a href="attendance.html"><i class="fas fa-clock"></i> 考勤管理</a></li>
+                            <li><a href="salary.html"><i class="fas fa-money-bill-wave"></i> 薪资管理</a></li>
+                        </ul>
+                    </div>
+                    <div class="nav-group">
+                        <h4>系统设置</h4>
+                        <ul>
+                            <li><a href="system-config.html"><i class="fas fa-cog"></i> 系统配置</a></li>
+                            <li><a href="data-backup.html"><i class="fas fa-database"></i> 数据备份</a></li>
+                            <li><a href="operation-log.html"><i class="fas fa-history"></i> 操作日志</a></li>
+                            <li><a href="help-center.html"><i class="fas fa-question-circle"></i> 帮助中心</a></li>
+                        </ul>
+                    </div>
+                </nav>
+                <div class="user-info">
+                    <div class="user-avatar">
+                        <i class="fas fa-user-circle"></i>
+                    </div>
+                    <div class="user-details">
+                        <div class="user-name" id="userName">管理员</div>
+                        <div class="user-role" id="userRole">系统管理员</div>
+                    </div>
+                    <a href="login.html" id="logoutBtn" class="logout-btn">
+                        <i class="fas fa-sign-out-alt"></i> 退出
+                    </a>
+                </div>
+            </div>
+        </header>
+
+        <!-- 主要内容区域 -->
+        <main class="main-content">
+            <!-- 欢迎区域 -->
+            <section class="welcome-section">
+                <div class="welcome-content">
+                    <div class="welcome-text">
+                        <h1>欢迎回来，<span id="welcomeUserName">管理员</span>！</h1>
+                        <p id="welcomeMessage">今天是个忙碌的日子，让我们一起完成财务管理工作。</p>
+                        <div class="welcome-date">
+                            <i class="fas fa-calendar-alt"></i>
+                            <span id="currentDate"></span>
+                        </div>
+                    </div>
+                    <div class="quick-actions">
+                        <button class="quick-action-btn" onclick="quickAddTransaction()">
+                            <i class="fas fa-plus-circle"></i>
+                            <span>快速记账</span>
+                        </button>
+                        <button class="quick-action-btn" onclick="quickGenerateReport()">
+                            <i class="fas fa-file-chart"></i>
+                            <span>生成报表</span>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 核心数据卡片 -->
+            <section class="dashboard-cards">
+                <!-- 待处理任务 -->
+                <div class="card-group">
+                    <div class="card-header">
+                        <h3><i class="fas fa-tasks"></i> 待处理任务</h3>
+                        <span class="badge urgent" id="urgentTaskCount">0</span>
+                    </div>
+                    <div class="cards-grid">
+                        <div class="data-card clickable" onclick="navigateTo('transaction-posting.html')">
+                            <div class="card-icon pending">
+                                <i class="fas fa-exchange-alt"></i>
+                            </div>
+                            <div class="card-content">
+                                <div class="card-number" id="pendingTransactionsCount">0</div>
+                                <div class="card-label">待过账交易</div>
+                                <div class="card-trend" id="pendingTransactionsTrend">
+                                    <i class="fas fa-arrow-up"></i>
+                                    <span>较昨日 +12%</span>
+                                </div>
+                            </div>
+                            <div class="card-action">
+                                <i class="fas fa-arrow-right"></i>
+                            </div>
+                        </div>
+                        <div class="data-card clickable" onclick="navigateTo('reconciliation.html')">
+                            <div class="card-icon reconciliation">
+                                <i class="fas fa-balance-scale"></i>
+                            </div>
+                            <div class="card-content">
+                                <div class="card-number" id="unreconciledAccountsCount">0</div>
+                                <div class="card-label">未对账账户</div>
+                                <div class="card-trend" id="unreconciledAccountsTrend">
+                                    <i class="fas fa-arrow-down"></i>
+                                    <span>较昨日 -5%</span>
+                                </div>
+                            </div>
+                            <div class="card-action">
+                                <i class="fas fa-arrow-right"></i>
+                            </div>
+                        </div>
+                        <div class="data-card clickable" onclick="navigateTo('customer-sales.html')">
+                            <div class="card-icon sales">
+                                <i class="fas fa-file-invoice"></i>
+                            </div>
+                            <div class="card-content">
+                                <div class="card-number" id="pendingInvoicesCount">0</div>
+                                <div class="card-label">待确认销售单</div>
+                                <div class="card-trend" id="pendingInvoicesTrend">
+                                    <i class="fas fa-minus"></i>
+                                    <span>较昨日持平</span>
+                                </div>
+                            </div>
+                            <div class="card-action">
+                                <i class="fas fa-arrow-right"></i>
+                            </div>
+                        </div>
+                        <div class="data-card clickable" onclick="navigateTo('purchase-order.html')">
+                            <div class="card-icon purchase">
+                                <i class="fas fa-shopping-cart"></i>
+                            </div>
+                            <div class="card-content">
+                                <div class="card-number" id="pendingPurchaseOrdersCount">0</div>
+                                <div class="card-label">待确认采购单</div>
+                                <div class="card-trend" id="pendingPurchaseOrdersTrend">
+                                    <i class="fas fa-arrow-up"></i>
+                                    <span>较昨日 +8%</span>
+                                </div>
+                            </div>
+                            <div class="card-action">
+                                <i class="fas fa-arrow-right"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 财务概览 -->
+                <div class="card-group">
+                    <div class="card-header">
+                        <h3><i class="fas fa-chart-line"></i> 财务概览</h3>
+                        <select id="periodSelect" onchange="updateFinancialData()">
+                            <option value="today">今日</option>
+                            <option value="week">本周</option>
+                            <option value="month" selected>本月</option>
+                            <option value="quarter">本季度</option>
+                            <option value="year">本年</option>
+                        </select>
+                    </div>
+                    <div class="cards-grid">
+                        <div class="data-card">
+                            <div class="card-icon income">
+                                <i class="fas fa-arrow-trend-up"></i>
+                            </div>
+                            <div class="card-content">
+                                <div class="card-number" id="totalRevenue">¥0</div>
+                                <div class="card-label">本月销售收入</div>
+                                <div class="card-trend positive" id="revenueTrend">
+                                    <i class="fas fa-arrow-up"></i>
+                                    <span>+15.3%</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="data-card">
+                            <div class="card-icon expense">
+                                <i class="fas fa-arrow-trend-down"></i>
+                            </div>
+                            <div class="card-content">
+                                <div class="card-number" id="totalExpense">¥0</div>
+                                <div class="card-label">本月采购支出</div>
+                                <div class="card-trend negative" id="expenseTrend">
+                                    <i class="fas fa-arrow-up"></i>
+                                    <span>+8.7%</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="data-card">
+                            <div class="card-icon profit">
+                                <i class="fas fa-chart-line"></i>
+                            </div>
+                            <div class="card-content">
+                                <div class="card-number" id="netProfit">¥0</div>
+                                <div class="card-label">本月净利润</div>
+                                <div class="card-trend positive" id="profitTrend">
+                                    <i class="fas fa-arrow-up"></i>
+                                    <span>+22.1%</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="data-card">
+                            <div class="card-icon cash">
+                                <i class="fas fa-money-bill-wave"></i>
+                            </div>
+                            <div class="card-content">
+                                <div class="card-number" id="cashFlow">¥0</div>
+                                <div class="card-label">本月现金流</div>
+                                <div class="card-trend positive" id="cashFlowTrend">
+                                    <i class="fas fa-arrow-up"></i>
+                                    <span>+5.2%</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 业务统计图表 -->
+            <section class="charts-section">
+                <div class="charts-grid">
+                    <!-- 收支趋势图 -->
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h3><i class="fas fa-chart-area"></i> 收支趋势</h3>
+                            <div class="chart-controls">
+                                <select id="trendPeriod">
+                                    <option value="7">近7天</option>
+                                    <option value="30" selected>近30天</option>
+                                    <option value="90">近90天</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="revenueExpenseChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- 业务分布饼图 -->
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h3><i class="fas fa-chart-pie"></i> 业务分布</h3>
+                            <div class="chart-controls">
+                                <select id="distributionType">
+                                    <option value="revenue">收入分布</option>
+                                    <option value="expense">支出分布</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="distributionChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 快速操作和最新动态 -->
+            <section class="bottom-section">
+                <!-- 快速操作 -->
+                <div class="quick-operations">
+                    <div class="section-header">
+                        <h3><i class="fas fa-rocket"></i> 快速操作</h3>
+                    </div>
+                    <div class="operations-grid">
+                        <button class="operation-btn" onclick="quickAddTransaction()">
+                            <i class="fas fa-plus-circle"></i>
+                            <span>新建交易</span>
+                        </button>
+                        <button class="operation-btn" onclick="quickCreateInvoice()">
+                            <i class="fas fa-file-invoice"></i>
+                            <span>开具新发票</span>
+                        </button>
+                        <button class="operation-btn" onclick="quickAddCustomer()">
+                            <i class="fas fa-user-plus"></i>
+                            <span>新增客户</span>
+                        </button>
+                        <button class="operation-btn" onclick="quickAddSupplier()">
+                            <i class="fas fa-truck"></i>
+                            <span>新增供应商</span>
+                        </button>
+                        <button class="operation-btn" onclick="quickReconciliation()">
+                            <i class="fas fa-balance-scale"></i>
+                            <span>快速对账</span>
+                        </button>
+                        <button class="operation-btn" onclick="quickReport()">
+                            <i class="fas fa-file-chart"></i>
+                            <span>生成报表</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 最新动态 -->
+                <div class="recent-activities">
+                    <div class="section-header">
+                        <h3><i class="fas fa-clock"></i> 最新动态</h3>
+                        <a href="operation-log.html" class="view-all">查看全部</a>
+                    </div>
+                    <div class="activities-list" id="activitiesList">
+                        <!-- 动态内容将在这里加载 -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- 系统信息 -->
+            <section class="system-info">
+                <div class="info-grid">
+                    <div class="info-item">
+                        <div class="info-icon">
+                            <i class="fas fa-database"></i>
+                        </div>
+                        <div class="info-content">
+                            <div class="info-label">数据备份</div>
+                            <div class="info-value" id="lastBackupTime">上次备份：2小时前</div>
+                            <button class="backup-btn" onclick="performBackup()">立即备份</button>
+                        </div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-icon">
+                            <i class="fas fa-server"></i>
+                        </div>
+                        <div class="info-content">
+                            <div class="info-label">系统状态</div>
+                            <div class="info-value status-normal">
+                                <i class="fas fa-check-circle"></i> 运行正常
+                            </div>
+                        </div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-icon">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <div class="info-content">
+                            <div class="info-label">在线用户</div>
+                            <div class="info-value" id="onlineUsersCount">3人在线</div>
+                        </div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-icon">
+                            <i class="fas fa-shield-alt"></i>
+                        </div>
+                        <div class="info-content">
+                            <div class="info-label">安全等级</div>
+                            <div class="info-value status-high">
+                                <i class="fas fa-lock"></i> 高安全
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- 提示消息 -->
+    <div class="toast" id="toast">
+        <div class="toast-content">
+            <i class="fas fa-check-circle"></i>
+            <span id="toast-message">操作成功</span>
+        </div>
+    </div>
+
+    <!-- 引入JavaScript文件 -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="../lib/axios.min.js"></script>
+    <script src="../../../smartaccount-frontend/static/js/dashboard.js"></script>
+</body>
+</html>

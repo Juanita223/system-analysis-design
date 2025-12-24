@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>客户管理与销售单 - 小微企业财务管理系统</title>
+    <link rel="stylesheet" href="../../../smartaccount-frontend/static/dashboard.css">
+    <link rel="stylesheet" href="../../../smartaccount-frontend/static/css/customer-sales.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <!-- 顶部导航栏 -->
+        <header class="header">
+            <div class="header-content">
+                <div class="logo">
+                    <h1>财务管理系统</h1>
+                </div>
+                <nav class="nav">
+                    <ul>
+                        <li><a href="../../../smartaccount-frontend/static/dashboard.html">首页</a></li>
+                        <li><a href="account-management.html">会计科目</a></li>
+                        <li><a href="transaction-posting.html">交易过账</a></li>
+                        <li><a href="reconciliation.html">对账管理</a></li>
+                        <li><a href="balance-sheet.html">资产负债表</a></li>
+                        <li><a href="supplier-management.html">供应商管理</a></li>
+                        <li><a href="purchase-order.html">采购订单</a></li>
+                        <li><a href="customer-sales.html" class="active">客户管理</a></li>
+                        <li><a href="sales-invoice.html">销售单据</a></li>
+                    </ul>
+                </nav>
+                <div class="user-info">
+                    <span id="currentUser">管理员</span>
+                    <a href="login.html" id="logoutBtn">退出</a>
+                </div>
+            </div>
+        </header>
+
+        <!-- 主要内容区域 -->
+        <main class="main-content">
+            <div class="page-header">
+                <h2><i class="fas fa-users"></i> 客户管理与销售单</h2>
+                <p>管理客户信息，创建和管理销售订单</p>
+            </div>
+
+            <!-- 标签页导航 -->
+            <div class="tab-navigation">
+                <button class="tab-btn active" data-tab="customer-management">
+                    <i class="fas fa-users"></i> 客户管理
+                </button>
+                <button class="tab-btn" data-tab="sales-invoice">
+                    <i class="fas fa-file-invoice-dollar"></i> 销售单
+                </button>
+            </div>
+
+            <!-- 客户管理标签页 -->
+            <div class="tab-content active" id="customer-management">
+                <!-- 客户管理工具栏 -->
+                <section class="toolbar">
+                    <div class="toolbar-left">
+                        <button id="addCustomerBtn" class="btn btn-primary">
+                            <i class="fas fa-plus"></i> 新增客户
+                        </button>
+                        <button id="refreshCustomersBtn" class="btn btn-secondary">
+                            <i class="fas fa-sync-alt"></i> 刷新
+                        </button>
+                    </div>
+                    <div class="toolbar-right">
+                        <div class="search-box">
+                            <input type="text" id="customerSearchInput" placeholder="搜索客户名称、联系人...">
+                            <button id="customerSearchBtn" class="btn btn-secondary">
+                                <i class="fas fa-search"></i>
+                            </button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 客户统计 -->
+                <section class="customer-stats">
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <i class="fas fa-building"></i>
+                            </div>
+                            <div class="stat-content">
+                                <div class="stat-number" id="totalCustomers">0</div>
+                                <div class="stat-label">客户总数</div>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <i class="fas fa-user-check"></i>
+                            </div>
+                            <div class="stat-content">
+                                <div class="stat-number" id="activeCustomers">0</div>
+                                <div class="stat-label">活跃客户</div>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <i class="fas fa-calendar-plus"></i>
+                            </div>
+                            <div class="stat-content">
+                                <div class="stat-number" id="newCustomers">0</div>
+                                <div class="stat-label">本月新增</div>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <i class="fas fa-chart-line"></i>
+                            </div>
+                            <div class="stat-content">
+                                <div class="stat-number" id="totalSales">¥0</div>
+                                <div class="stat-label">本月销售</div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 客户列表 -->
+                <section class="customer-list">
+                    <div class="list-header">
+                        <h3><i class="fas fa-list"></i> 客户列表</h3>
+                        <div class="list-actions">
+                            <button id="exportCustomersBtn" class="btn btn-secondary">
+                                <i class="fas fa-download"></i> 导出
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="table-container">
+                        <table id="customerTable" class="customer-table">
+                            <thead>
+                                <tr>
+                                    <th width="80">客户ID</th>
+                                    <th>客户名称</th>
+                                    <th>联络人</th>
+                                    <th>地址</th>
+                                    <th>电话</th>
+                                    <th>邮箱</th>
+                                    <th width="120">操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="customerTableBody">
+                                <!-- 客户数据将动态加载 -->
+                            </tbody>
+                        </table>
+                        <div class="empty-state" id="customerEmptyState" style="display: none;">
+                            <i class="fas fa-users"></i>
+                            <h4>暂无客户数据</h4>
+                            <p>点击"新增客户"按钮添加第一个客户</p>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- 销售单标签页 -->
+            <div class="tab-content" id="sales-invoice">
+                <!-- 销售单表单 -->
+                <section class="invoice-form-section">
+                    <div class="form-header">
+                        <h3><i class="fas fa-file-invoice-dollar"></i> 新建销售单</h3>
+                        <div class="form-actions">
+                            <button id="clearInvoiceBtn" class="btn btn-secondary">
+                                <i class="fas fa-eraser"></i> 清空表单
+                            </button>
+                            <button id="saveInvoiceBtn" class="btn btn-primary">
+                                <i class="fas fa-save"></i> 保存销售单
+                            </button>
+                        </div>
+                    </div>
+
+                    <form id="salesInvoiceForm" class="invoice-form">
+                        <!-- 客户信息 -->
+                        <div class="form-section">
+                            <h4><i class="fas fa-users"></i> 客户信息</h4>
+                            <div class="form-row">
+                                <div class="form-item">
+                                    <label for="customerSelect">
+                                        <i class="fas fa-building"></i> 选择客户 <span class="required">*</span>
+                                    </label>
+                                    <div class="customer-select-container">
+                                        <select id="customerSelect" name="customerId" required>
+                                            <option value="">请选择客户</option>
+                                        </select>
+                                        <button type="button" id="addCustomerFromInvoiceBtn" class="btn btn-secondary btn-sm">
+                                            <i class="fas fa-plus"></i> 新增客户
+                                        </button>
+                                    </div>
+                                    <div class="form-hint">选择现有客户或新增客户</div>
+                                </div>
+                                <div class="form-item" id="customerInfo" style="display: none;">
+                                    <div class="customer-details">
+                                        <div class="detail-row">
+                                            <span class="label">联系人：</span>
+                                            <span class="value" id="selectedCustomerContact">-</span>
+                                        </div>
+                                        <div class="detail-row">
+                                            <span class="label">电话：</span>
+                                            <span class="value" id="selectedCustomerPhone">-</span>
+                                        </div>
+                                        <div class="detail-row">
+                                            <span class="label">信用额度：</span>
+                                            <span class="value" id="selectedCustomerCredit">-</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 订单基本信息 -->
+                        <div class="form-section">
+                            <h4><i class="fas fa-info-circle"></i> 订单信息</h4>
+                            <div class="form-row">
+                                <div class="form-item">
+                                    <label for="invoiceId">
+                                        <i class="fas fa-hashtag"></i> 销售单号
+                                    </label>
+                                    <input type="text" id="invoiceId" name="invoiceId" readonly>
+                                    <div class="form-hint">系统自动生成</div>
+                                </div>
+                                <div class="form-item">
+                                    <label for="invoiceDate">
+                                        <i class="fas fa-calendar"></i> 销售日期 <span class="required">*</span>
+                                    </label>
+                                    <input type="date" id="invoiceDate" name="invoiceDate" required>
+                                    <div class="form-hint">选择销售日期</div>
+                                </div>
+                                <div class="form-item">
+                                    <label for="projectId">
+                                        <i class="fas fa-project-diagram"></i> 项目
+                                    </label>
+                                    <input type="text" id="projectId" name="project" placeholder="请输入项目名称">
+                                    <div class="form-hint">关联的项目名称</div>
+                                </div>
+                                <div class="form-item">
+                                    <label for="paymentTerms">
+                                        <i class="fas fa-clock"></i> 付款条件 <span class="required">*</span>
+                                    </label>
+                                    <select id="paymentTerms" name="paymentTerms" required>
+                                        <option value="">请选择账期</option>
+                                        <option value="COD">货到付款</option>
+                                        <option value="NET15">15天</option>
+                                        <option value="NET30">30天</option>
+                                        <option value="NET60">60天</option>
+                                        <option value="NET90">90天</option>
+                                    </select>
+                                    <div class="form-hint">收款账期</div>
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-item full-width">
+                                    <label for="description">
+                                        <i class="fas fa-comment"></i> 说明
+                                    </label>
+                                    <textarea id="description" name="description" rows="2" placeholder="请输入订单说明"></textarea>
+                                    <div class="form-hint">订单备注信息</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 发票项目 -->
+                        <div class="form-section">
+                            <div class="section-header">
+                                <h4><i class="fas fa-list"></i> 发票项目</h4>
+                                <button type="button" id="addInvoiceItemBtn" class="btn btn-success btn-sm">
+                                    <i class="fas fa-plus"></i> 添加项目
+                                </button>
+                            </div>
+                            <div class="items-container">
+                                <div class="items-header">
+                                    <div class="item-header-cell product">产品/服务</div>
+                                    <div class="item-header-cell quantity">数量</div>
+                                    <div class="item-header-cell unit-price">单价</div>
+                                    <div class="item-header-cell tax-rate">税率</div>
+                                    <div class="item-header-cell tax-amount">税额</div>
+                                    <div class="item-header-cell total-amount">小计</div>
+                                    <div class="item-header-cell revenue-account">收入科目</div>
+                                    <div class="item-header-cell actions">操作</div>
+                                </div>
+                                <div id="invoiceItemsContainer" class="items-list">
+                                    <!-- 发票项目将动态添加到这里 -->
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 发票汇总 -->
+                        <div class="form-section summary-section">
+                            <h4><i class="fas fa-calculator"></i> 发票汇总</h4>
+                            <div class="summary-grid">
+                                <div class="summary-item">
+                                    <label>发票总金额：</label>
+                                    <span class="value" id="invoiceTotalAmount">¥0.00</span>
+                                </div>
+                                <div class="summary-item">
+                                    <label>总税额：</label>
+                                    <span class="value" id="invoiceTotalTaxAmount">¥0.00</span>
+                                </div>
+                                <div class="summary-item">
+                                    <label>含税总金额：</label>
+                                    <span class="value total" id="invoiceTotalIncludingTax">¥0.00</span>
+                                </div>
+                                <div class="summary-item">
+                                    <label>收款条件：</label>
+                                    <span class="value" id="invoicePaymentTermsDisplay">-</span>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </section>
+
+                <!-- 销售单列表 -->
+                <section class="invoice-list-section">
+                    <div class="list-header">
+                        <h3><i class="fas fa-list"></i> 销售单列表</h3>
+                        <div class="list-controls">
+                            <div class="search-box">
+                                <input type="text" id="invoiceSearchInput" placeholder="搜索销售单号、客户...">
+                                <button id="invoiceSearchBtn" class="btn btn-secondary">
+                                    <i class="fas fa-search"></i>
+                                </button>
+                            </div>
+                            <div class="filter-controls">
+                                <select id="statusFilter">
+                                    <option value="">所有状态</option>
+                                    <option value="draft">草稿</option>
+                                    <option value="confirmed">已确认</option>
+                                    <option value="shipped">已发货</option>
+                                    <option value="paid">已付款</option>
+                                    <option value="cancelled">已取消</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="table-container">
+                        <table class="invoice-table">
+                            <thead>
+                                <tr>
+                                    <th>销售单号</th>
+                                    <th>客户名称</th>
+                                    <th>销售日期</th>
+                                    <th>项目</th>
+                                    <th>发票金额</th>
+                                    <th>状态</th>
+                                    <th>账期</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="invoiceTableBody">
+                                <!-- 销售单数据将动态加载 -->
+                            </tbody>
+                        </table>
+                        <div class="empty-state" id="invoiceEmptyState" style="display: none;">
+                            <i class="fas fa-file-invoice-dollar"></i>
+                            <h4>暂无销售单</h4>
+                            <p>创建第一个销售单开始管理您的销售流程</p>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <!-- 客户表单模态框 -->
+    <div class="modal" id="customerModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="customerModalTitle"><i class="fas fa-building"></i> 新增客户</h3>
+                <span class="close">&times;</span>
+            </div>
+            <form id="customerForm" class="modal-body">
+                <input type="hidden" id="customerId">
+
+                <div class="form-row">
+                    <div class="form-item">
+                        <label for="customerName">
+                            <i class="fas fa-building"></i> 客户名称 <span class="required">*</span>
+                        </label>
+                        <input type="text" id="customerName" name="customerName" required>
+                        <div class="form-hint">请输入客户的法定名称</div>
+                    </div>
+                    <div class="form-item">
+                        <label for="customerContactName">
+                            <i class="fas fa-user"></i> 联络人 <span class="required">*</span>
+                        </label>
+                        <input type="text" id="customerContactName" name="contactName" required>
+                        <div class="form-hint">主要联系人姓名</div>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-item">
+                        <label for="customerAddress">
+                            <i class="fas fa-map-marker-alt"></i> 地址
+                        </label>
+                        <input type="text" id="customerAddress" name="address">
+                        <div class="form-hint">客户详细地址</div>
+                    </div>
+                    <div class="form-item">
+                        <label for="customerPhone">
+                            <i class="fas fa-phone"></i> 电话 <span class="required">*</span>
+                        </label>
+                        <input type="tel" id="customerPhone" name="phone" required>
+                        <div class="form-hint">联系电话</div>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-item">
+                        <label for="customerFax">
+                            <i class="fas fa-fax"></i> 传真
+                        </label>
+                        <input type="tel" id="customerFax" name="fax">
+                        <div class="form-hint">传真号码</div>
+                    </div>
+                    <div class="form-item">
+                        <label for="customerEmail">
+                            <i class="fas fa-envelope"></i> 邮箱
+                        </label>
+                        <input type="email" id="customerEmail" name="email">
+                        <div class="form-hint">电子邮箱地址</div>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-item full-width">
+                        <label for="customerDescription">
+                            <i class="fas fa-info-circle"></i> 说明
+                        </label>
+                        <textarea id="customerDescription" name="description" rows="3"></textarea>
+                        <div class="form-hint">客户备注信息、业务范围等</div>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-item">
+                        <label for="customerCreditLimit">
+                            <i class="fas fa-credit-card"></i> 信用额度
+                        </label>
+                        <input type="number" id="customerCreditLimit" name="creditLimit" step="0.01" min="0">
+                        <div class="form-hint">客户信用额度（元）</div>
+                    </div>
+                    <div class="form-item">
+                        <label for="customerPaymentTerms">
+                            <i class="fas fa-clock"></i> 付款条件
+                        </label>
+                        <select id="customerPaymentTerms" name="paymentTerms">
+                            <option value="">请选择</option>
+                            <option value="COD">货到付款</option>
+                            <option value="NET15">15天</option>
+                            <option value="NET30">30天</option>
+                            <option value="NET60">60天</option>
+                            <option value="NET90">90天</option>
+                        </select>
+                        <div class="form-hint">付款账期</div>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-item">
+                        <label for="customerBankAccount">
+                            <i class="fas fa-university"></i> 开户银行
+                        </label>
+                        <input type="text" id="customerBankAccount" name="bankAccount">
+                        <div class="form-hint">开户银行名称</div>
+                    </div>
+                    <div class="form-item">
+                        <label for="customerAccountNumber">
+                            <i class="fas fa-credit-card"></i> 银行账号
+                        </label>
+                        <input type="text" id="customerAccountNumber" name="accountNumber">
+                        <div class="form-hint">银行账号</div>
+                    </div>
+                </div>
+            </form>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" id="cancelCustomerBtn">取消</button>
+                <button type="submit" form="customerForm" class="btn btn-primary">
+                    <i class="fas fa-save"></i> 保存
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 加载提示 -->
+    <div class="loading-overlay" id="loading">
+        <div class="loading-spinner">
+            <i class="fas fa-spinner fa-spin"></i>
+            <p>加载中...</p>
+        </div>
+    </div>
+
+    <!-- 提示消息 -->
+    <div class="toast" id="toast">
+        <div class="toast-content">
+            <i class="fas fa-check-circle"></i>
+            <span id="toast-message">操作成功</span>
+        </div>
+    </div>
+
+    <!-- 提示消息 -->
+    <div id="message" class="message"></div>
+
+    <!-- 引入JavaScript文件 -->
+    <script src="../lib/axios.min.js"></script>
+    <script src="../../../smartaccount-frontend/static/js/customer-sales.js"></script>
+</body>
+</html>

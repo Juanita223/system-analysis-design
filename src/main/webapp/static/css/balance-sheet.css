@@ -1,0 +1,1043 @@
+/* 资产负债表页面样式 */
+
+/* 基础布局 */
+.main-content {
+    padding: 20px;
+    background-color: #f5f5f5;
+    min-height: calc(100vh - 80px);
+}
+
+.page-header {
+    background: white;
+    padding: 20px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.page-header h2 {
+    color: #333;
+    margin: 0 0 5px 0;
+    font-size: 24px;
+}
+
+.page-header p {
+    color: #666;
+    margin: 0;
+    font-size: 14px;
+}
+
+/* 报表设置区域 */
+.report-setup {
+    background: white;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.setup-container {
+    padding: 20px;
+}
+
+.setup-form {
+    display: flex;
+    gap: 20px;
+    align-items: end;
+    flex-wrap: wrap;
+}
+
+.form-item {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.form-item label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 500;
+    color: #555;
+    font-size: 14px;
+}
+
+.form-item input,
+.form-item select {
+    padding: 10px 12px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    font-size: 14px;
+    min-width: 180px;
+    transition: border-color 0.3s;
+}
+
+.form-item input:focus,
+.form-item select:focus {
+    outline: none;
+    border-color: #007bff;
+    box-shadow: 0 0 0 2px rgba(0,123,255,0.25);
+}
+
+.form-actions {
+    display: flex;
+    gap: 10px;
+}
+
+/* 报表状态区域 */
+.report-status {
+    background: white;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.status-header {
+    background: #f8f9fa;
+    padding: 15px 20px;
+    border-bottom: 1px solid #eee;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.status-header h3 {
+    color: #333;
+    margin: 0;
+    font-size: 18px;
+}
+
+.balance-check {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 15px;
+    background: #f8f9fa;
+    border-radius: 20px;
+    font-weight: 500;
+}
+
+.check-status.balanced {
+    color: #28a745;
+}
+
+.check-status.unbalanced {
+    color: #dc3545;
+}
+
+.status-summary {
+    padding: 20px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 15px;
+}
+
+.summary-item {
+    text-align: center;
+    padding: 15px;
+    background: #f8f9fa;
+    border-radius: 6px;
+}
+
+.summary-item .label {
+    font-size: 14px;
+    color: #666;
+    margin-bottom: 5px;
+}
+
+.summary-item .value {
+    font-size: 18px;
+    font-weight: 600;
+    color: #333;
+}
+
+/* 资产负债表主体 */
+.balance-sheet-container {
+    background: white;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.sheet-header {
+    background: #f8f9fa;
+    padding: 20px;
+    border-bottom: 2px solid #eee;
+    text-align: center;
+}
+
+.sheet-header h1 {
+    color: #333;
+    margin: 0 0 15px 0;
+    font-size: 24px;
+    font-weight: 600;
+}
+
+.sheet-info {
+    display: flex;
+    justify-content: center;
+    gap: 30px;
+    flex-wrap: wrap;
+}
+
+.info-item {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 14px;
+}
+
+.info-item .label {
+    color: #666;
+}
+
+.info-item .value {
+    color: #333;
+    font-weight: 500;
+}
+
+.sheet-content {
+    padding: 0;
+}
+
+.sheet-tables {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+}
+
+/* 表格部分样式 */
+.table-section {
+    border-right: 1px solid #eee;
+}
+
+.table-section:last-child {
+    border-right: none;
+}
+
+.section-header {
+    background: #f8f9fa;
+    padding: 15px 20px;
+    border-bottom: 1px solid #eee;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.section-header h3 {
+    color: #333;
+    margin: 0;
+    font-size: 18px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.section-total {
+    font-weight: 500;
+    color: #333;
+}
+
+.section-total .total-label {
+    color: #666;
+    margin-right: 5px;
+}
+
+.section-total .total-value {
+    color: #007bff;
+    font-weight: 600;
+}
+
+/* 子部分样式 */
+.subsection {
+    border-bottom: 1px solid #eee;
+}
+
+.subsection:last-child {
+    border-bottom: none;
+}
+
+.subsection-header {
+    background: #fafafa;
+    padding: 12px 20px;
+    border-bottom: 1px solid #eee;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.subsection-header h4 {
+    color: #555;
+    margin: 0;
+    font-size: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.subsection-total {
+    font-weight: 500;
+    color: #555;
+    font-size: 14px;
+}
+
+.subsection-total .total-label {
+    margin-right: 5px;
+}
+
+.subsection-total .total-value {
+    color: #333;
+    font-weight: 600;
+}
+
+/* 表格样式 */
+.table-wrapper {
+    overflow-x: auto;
+}
+
+.balance-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+
+.balance-table th,
+.balance-table td {
+    padding: 12px;
+    text-align: left;
+    border-bottom: 1px solid #eee;
+}
+
+.balance-table th {
+    background: #f8f9fa;
+    font-weight: 600;
+    color: #555;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+
+.account-code {
+    width: 100px;
+    color: #007bff;
+    font-family: monospace;
+}
+
+.account-name {
+    min-width: 150px;
+}
+
+.account-type {
+    width: 80px;
+    color: #666;
+    font-size: 12px;
+}
+
+.account-balance {
+    width: 120px;
+    text-align: right;
+    font-weight: 600;
+    font-family: monospace;
+}
+
+.account-balance.positive {
+    color: #28a745;
+}
+
+.account-balance.negative {
+    color: #dc3545;
+}
+
+.actions {
+    width: 80px;
+    text-align: center;
+}
+
+.actions .btn {
+    padding: 4px 8px;
+    font-size: 12px;
+}
+
+/* 总计行样式 */
+.total-row {
+    background: #f8f9fa;
+    font-weight: 600;
+}
+
+.total-row td {
+    border-top: 2px solid #ddd;
+    border-bottom: 2px solid #ddd;
+}
+
+.total-amount {
+    color: #007bff;
+    font-weight: 700;
+    font-size: 16px;
+    font-family: monospace;
+}
+
+.grand-total {
+    background: #e9ecef;
+}
+
+.grand-total .total-amount {
+    color: #333;
+    font-size: 18px;
+}
+
+/* 报表操作区域 */
+.report-actions {
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.actions-container {
+    padding: 20px;
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+/* 模态框样式 */
+.modal {
+    display: none;
+    position: fixed;
+    z-index: 1000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0,0,0,0.5);
+    animation: fadeIn 0.3s;
+}
+
+.modal-content {
+    background-color: white;
+    margin: 5% auto;
+    padding: 0;
+    border-radius: 8px;
+    width: 90%;
+    max-width: 600px;
+    max-height: 80vh;
+    overflow: hidden;
+    animation: slideIn 0.3s;
+}
+
+.modal-header {
+    background: #f8f9fa;
+    padding: 15px 20px;
+    border-bottom: 1px solid #eee;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.modal-header h3 {
+    margin: 0;
+    color: #333;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.close {
+    color: #aaa;
+    font-size: 28px;
+    font-weight: bold;
+    cursor: pointer;
+    line-height: 1;
+}
+
+.close:hover {
+    color: #333;
+}
+
+.modal-body {
+    padding: 20px;
+    max-height: 60vh;
+    overflow-y: auto;
+}
+
+.modal-footer {
+    padding: 15px 20px;
+    border-top: 1px solid #eee;
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    background: #f8f9fa;
+}
+
+/* 差额提示对话框 */
+.imbalance-info {
+    margin-bottom: 20px;
+}
+
+.imbalance-info p {
+    margin: 0 0 15px 0;
+    color: #666;
+}
+
+.imbalance-details {
+    background: #f8f9fa;
+    padding: 15px;
+    border-radius: 6px;
+    border: 1px solid #eee;
+}
+
+.detail-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 0;
+}
+
+.detail-row .label {
+    color: #666;
+    font-weight: 500;
+}
+
+.detail-row .value {
+    font-weight: 600;
+    font-family: monospace;
+}
+
+.detail-row .value.assets {
+    color: #28a745;
+}
+
+.detail-row .value.liabilities-equity {
+    color: #dc3545;
+}
+
+.detail-row.imbalance {
+    border-top: 1px solid #ddd;
+    margin-top: 10px;
+    padding-top: 15px;
+}
+
+.detail-row.imbalance .value {
+    color: #ff9800;
+    font-size: 16px;
+}
+
+.imbalance-suggestions {
+    background: #fff3cd;
+    border: 1px solid #ffeaa7;
+    border-radius: 6px;
+    padding: 15px;
+}
+
+.imbalance-suggestions h4 {
+    color: #856404;
+    margin: 0 0 10px 0;
+    font-size: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.imbalance-suggestions ul {
+    margin: 0;
+    padding-left: 20px;
+    color: #856404;
+}
+
+.imbalance-suggestions li {
+    margin-bottom: 5px;
+}
+
+.modal-actions {
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+}
+
+/* 科目详情模态框 */
+.account-detail-info {
+    background: #f8f9fa;
+    padding: 15px;
+    border-radius: 6px;
+    margin-bottom: 20px;
+}
+
+.detail-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 0;
+    border-bottom: 1px solid #eee;
+}
+
+.detail-item:last-child {
+    border-bottom: none;
+}
+
+.detail-item label {
+    font-weight: 500;
+    color: #666;
+}
+
+.detail-item span {
+    color: #333;
+    font-weight: 500;
+}
+
+.account-transactions {
+    background: white;
+    border: 1px solid #eee;
+    border-radius: 6px;
+    overflow: hidden;
+}
+
+.account-transactions h4 {
+    background: #f8f9fa;
+    margin: 0;
+    padding: 10px 15px;
+    font-size: 14px;
+    color: #666;
+    border-bottom: 1px solid #eee;
+}
+
+.transaction-list {
+    max-height: 200px;
+    overflow-y: auto;
+}
+
+.transaction-item {
+    padding: 10px 15px;
+    border-bottom: 1px solid #eee;
+    font-size: 13px;
+}
+
+.transaction-item:last-child {
+    border-bottom: none;
+}
+
+/* 空状态 */
+.empty-state {
+    text-align: center;
+    padding: 40px;
+    color: #666;
+}
+
+.empty-state i {
+    font-size: 48px;
+    margin-bottom: 15px;
+    opacity: 0.5;
+}
+
+.empty-state p {
+    margin: 0;
+    font-size: 16px;
+}
+
+/* 加载状态 */
+.loading-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(255,255,255,0.8);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    z-index: 999;
+}
+
+.loading-spinner {
+    text-align: center;
+}
+
+.loading-spinner i {
+    font-size: 32px;
+    color: #007bff;
+    margin-bottom: 10px;
+}
+
+/* 按钮样式 */
+.btn {
+    padding: 8px 16px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 500;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: all 0.2s;
+}
+
+.btn:hover {
+    opacity: 0.9;
+}
+
+.btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.btn-primary {
+    background-color: #007bff;
+    color: white;
+}
+
+.btn-primary:hover:not(:disabled) {
+    background-color: #0056b3;
+}
+
+.btn-secondary {
+    background-color: #6c757d;
+    color: white;
+}
+
+.btn-secondary:hover:not(:disabled) {
+    background-color: #545b62;
+}
+
+.btn-success {
+    background-color: #28a745;
+    color: white;
+}
+
+.btn-success:hover:not(:disabled) {
+    background-color: #1e7e34;
+}
+
+.btn-danger {
+    background-color: #dc3545;
+    color: white;
+}
+
+.btn-danger:hover:not(:disabled) {
+    background-color: #c82333;
+}
+
+.btn-warning {
+    background-color: #ffc107;
+    color: #333;
+}
+
+.btn-warning:hover:not(:disabled) {
+    background-color: #e0a800;
+}
+
+.btn-info {
+    background-color: #17a2b8;
+    color: white;
+}
+
+.btn-info:hover:not(:disabled) {
+    background-color: #138496;
+}
+
+/* 消息提示 */
+.toast {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    padding: 15px 20px;
+    display: none;
+    align-items: center;
+    gap: 10px;
+    z-index: 2000;
+    min-width: 250px;
+    animation: slideInRight 0.3s;
+}
+
+.toast.show {
+    display: flex;
+}
+
+.toast.success {
+    border-left: 4px solid #28a745;
+}
+
+.toast.error {
+    border-left: 4px solid #dc3545;
+}
+
+.toast.warning {
+    border-left: 4px solid #ffc107;
+}
+
+.toast.info {
+    border-left: 4px solid #17a2b8;
+}
+
+.toast-content {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.toast i {
+    font-size: 18px;
+}
+
+.toast.success i {
+    color: #28a745;
+}
+
+.toast.error i {
+    color: #dc3545;
+}
+
+.toast.warning i {
+    color: #ffc107;
+}
+
+.toast.info i {
+    color: #17a2b8;
+}
+
+.message {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    padding: 15px 20px;
+    border-radius: 4px;
+    color: white;
+    font-weight: 500;
+    z-index: 2000;
+    opacity: 0;
+    transform: translateX(100%);
+    transition: all 0.3s;
+}
+
+.message.show {
+    opacity: 1;
+    transform: translateX(0);
+}
+
+.message.success {
+    background-color: #28a745;
+}
+
+.message.error {
+    background-color: #dc3545;
+}
+
+.message.warning {
+    background-color: #ffc107;
+    color: #333;
+}
+
+.message.info {
+    background-color: #17a2b8;
+}
+
+/* 动画 */
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes slideIn {
+    from {
+        transform: translateY(-50px);
+        opacity: 0;
+    }
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+@keyframes slideInRight {
+    from {
+        transform: translateX(100%);
+        opacity: 0;
+    }
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
+
+/* 颜色工具类 */
+.text-success {
+    color: #28a745;
+}
+
+.text-danger {
+    color: #dc3545;
+}
+
+.text-warning {
+    color: #ffc107;
+}
+
+.text-info {
+    color: #17a2b8;
+}
+
+.text-primary {
+    color: #007bff;
+}
+
+.text-secondary {
+    color: #6c757d;
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+    .main-content {
+        padding: 10px;
+    }
+
+    .setup-form {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .form-item input,
+    .form-item select {
+        min-width: auto;
+        width: 100%;
+    }
+
+    .sheet-info {
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .sheet-tables {
+        grid-template-columns: 1fr;
+    }
+
+    .table-section {
+        border-right: none;
+        border-bottom: 1px solid #eee;
+    }
+
+    .table-section:last-child {
+        border-bottom: none;
+    }
+
+    .status-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+    }
+
+    .report-actions {
+        padding: 15px;
+    }
+
+    .actions-container {
+        flex-direction: column;
+    }
+
+    .actions-container .btn {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .modal-content {
+        margin: 10px;
+        width: calc(100% - 20px);
+    }
+
+    .table-wrapper {
+        overflow-x: scroll;
+    }
+
+    .balance-table {
+        min-width: 600px;
+    }
+}
+
+@media (max-width: 480px) {
+    .section-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+    }
+
+    .subsection-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+    }
+
+    .balance-table th,
+    .balance-table td {
+        padding: 8px;
+        font-size: 13px;
+    }
+
+    .account-balance {
+        font-size: 12px;
+    }
+
+    .total-amount {
+        font-size: 14px;
+    }
+
+    .grand-total .total-amount {
+        font-size: 16px;
+    }
+}
+
+/* 打印样式 */
+@media print {
+    .header,
+    .report-setup,
+    .report-status,
+    .report-actions,
+    .modal,
+    .loading-overlay,
+    .toast,
+    .message {
+        display: none !important;
+    }
+
+    .main-content {
+        padding: 0;
+        background: white;
+    }
+
+    .balance-sheet-container {
+        box-shadow: none;
+        border: 1px solid #ddd;
+        margin-bottom: 20px;
+        page-break-inside: avoid;
+    }
+
+    .sheet-header {
+        background: white;
+        border-bottom: 2px solid #333;
+    }
+
+    .section-header,
+    .subsection-header {
+        background: white;
+        border-bottom: 1px solid #333;
+    }
+
+    .balance-table th,
+    .balance-table td {
+        border: 1px solid #333;
+        padding: 6px;
+        font-size: 12px;
+    }
+
+    .total-row {
+        background: #f0f0f0;
+    }
+
+    .grand-total {
+        background: #e0e0e0;
+    }
+
+    .actions {
+        display: none;
+    }
+}

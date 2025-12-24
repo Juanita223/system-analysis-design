@@ -1,0 +1,850 @@
+{
+	"info": {
+		"_postman_id": "smartaccount-api-v1",
+		"name": "SmartAccount API Collection",
+		"description": "SmartAccount财务管理系统API接口测试集合，包含账户管理、交易管理、财务报表等功能的完整测试用例",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "smartaccount-team"
+	},
+	"item": [
+		{
+			"name": "账户管理",
+			"item": [
+				{
+					"name": "创建账户",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// 验证响应状态码",
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"// 验证响应格式",
+									"pm.test(\"Response has correct structure\", function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.have.property('code', 200);",
+									"    pm.expect(jsonData).to.have.property('message');",
+									"    pm.expect(jsonData).to.have.property('data');",
+									"});",
+									"",
+									"// 验证创建的账户数据",
+									"pm.test(\"Account data is correct\", function () {",
+									"    const jsonData = pm.response.json();",
+									"    const account = jsonData.data;",
+									"    pm.expect(account).to.have.property('id');",
+									"    pm.expect(account).to.have.property('name');",
+									"    pm.expect(account).to.have.property('type');",
+									"    pm.expect(account).to.have.property('balance');",
+									"});",
+									"",
+									"// 保存账户ID供后续测试使用",
+									"if (pm.response.json().data && pm.response.json().data.id) {",
+									"    pm.environment.set(\"testAccountId\", pm.response.json().data.id);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"id\": \"TEST001\",\n  \"name\": \"测试现金账户\",\n  \"type\": \"ASSET\",\n  \"parentId\": null,\n  \"balance\": 10000.00\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/account/add",
+							"host": ["{{baseUrl}}"],
+							"path": ["account", "add"]
+						},
+						"description": "创建新的账户记录"
+					},
+					"response": []
+				},
+				{
+					"name": "获取所有账户",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"Response is an array\", function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData.data).to.be.an('array');",
+									"});",
+									"",
+									"pm.test(\"Account array is not empty\", function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData.data.length).to.be.above(0);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/account/",
+							"host": ["{{baseUrl}}"],
+							"path": ["account", ""]
+						},
+						"description": "获取所有账户列表"
+					},
+					"response": []
+				},
+				{
+					"name": "根据ID获取账户",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"Account data is correct\", function () {",
+									"    const jsonData = pm.response.json();",
+									"    const account = jsonData.data;",
+									"    pm.expect(account).to.have.property('id', pm.environment.get(\"testAccountId\"));",
+									"    pm.expect(account).to.have.property('name');",
+									"    pm.expect(account).to.have.property('type');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/account/{{testAccountId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["account", "{{testAccountId}}"]
+						},
+						"description": "根据账户ID获取账户详细信息"
+					},
+					"response": []
+				},
+				{
+					"name": "按类型获取账户",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"All accounts are of specified type\", function () {",
+									"    const jsonData = pm.response.json();",
+									"    jsonData.data.forEach(function(account) {",
+									"        pm.expect(account.type).to.eql(\"ASSET\");",
+									"    });",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/account/?type=ASSET",
+							"host": ["{{baseUrl}}"],
+							"path": ["account", ""],
+							"query": [
+								{
+									"key": "type",
+									"value": "ASSET"
+								}
+							]
+						},
+						"description": "根据账户类型获取账户列表"
+					},
+					"response": []
+				},
+				{
+					"name": "获取账户层次结构",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"Response is an array\", function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData.data).to.be.an('array');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/account/hierarchy",
+							"host": ["{{baseUrl}}"],
+							"path": ["account", "hierarchy"]
+						},
+						"description": "获取账户的层次结构信息"
+					},
+					"response": []
+				},
+				{
+					"name": "更新账户",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"Account name was updated\", function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData.data.name).to.eql(\"更新后的测试账户\");",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"更新后的测试账户\",\n  \"balance\": 15000.00\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/account/{{testAccountId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["account", "{{testAccountId}}"]
+						},
+						"description": "更新现有账户信息"
+					},
+					"response": []
+				},
+				{
+					"name": "删除账户",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"Delete success message\", function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData.message).to.include(\"删除成功\");",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/account/{{testAccountId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["account", "{{testAccountId}}"]
+						},
+						"description": "删除指定的账户"
+					},
+					"response": []
+				},
+				{
+					"name": "创建无效账户（测试错误处理）",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 400\", function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"",
+									"pm.test(\"Error message is returned\", function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.have.property('code', 400);",
+									"    pm.expect(jsonData).to.have.property('message');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"无效账户\",\n  \"type\": \"INVALID_TYPE\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/account/add",
+							"host": ["{{baseUrl}}"],
+							"path": ["account", "add"]
+						},
+						"description": "测试创建无效账户时的错误处理"
+					},
+					"response": []
+				}
+			],
+			"description": "账户管理相关的API接口测试"
+		},
+		{
+			"name": "交易管理",
+			"item": [
+				{
+					"name": "创建交易",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"Transaction created successfully\", function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.have.property('code', 200);",
+									"    pm.expect(jsonData.message).to.include(\"成功\");",
+									"});",
+									"",
+									"// 保存交易ID供后续测试使用",
+									"if (pm.response.json().code === 200) {",
+									"    pm.environment.set(\"testTransactionId\", \"TXN001\");",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"transaction\": {\n    \"id\": \"TXN001\",\n    \"bookId\": \"BOOK001\",\n    \"description\": \"采购办公用品\",\n    \"currency\": \"CNY\"\n  },\n  \"splits\": [\n    {\n      \"accountId\": \"6001\",\n      \"amount\": -1000.00,\n      \"memo\": \"办公用品费用\"\n    },\n    {\n      \"accountId\": \"1001\",\n      \"amount\": 1000.00,\n      \"memo\": \"现金支付\"\n    }\n  ]\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/transaction/add",
+							"host": ["{{baseUrl}}"],
+							"path": ["transaction", "add"]
+						},
+						"description": "创建新的交易记录，包含借贷平衡的验证"
+					},
+					"response": []
+				},
+				{
+					"name": "获取所有交易",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"Response is an array\", function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData.data).to.be.an('array');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/transaction/",
+							"host": ["{{baseUrl}}"],
+							"path": ["transaction", ""]
+						},
+						"description": "获取所有交易列表"
+					},
+					"response": []
+				},
+				{
+					"name": "根据ID获取交易",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"Transaction data is correct\", function () {",
+									"    const jsonData = pm.response.json();",
+									"    const transactionData = jsonData.data;",
+									"    pm.expect(transactionData).to.have.property('transaction');",
+									"    pm.expect(transactionData).to.have.property('splits');",
+									"    pm.expect(transactionData.splits).to.be.an('array');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/transaction/{{testTransactionId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["transaction", "{{testTransactionId}}"]
+						},
+						"description": "根据交易ID获取交易详情和分录信息"
+					},
+					"response": []
+				},
+				{
+					"name": "按账本获取交易",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"All transactions are from specified book\", function () {",
+									"    const jsonData = pm.response.json();",
+									"    jsonData.data.forEach(function(transaction) {",
+									"        pm.expect(transaction.bookId).to.eql(\"BOOK001\");",
+									"    });",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/transaction/?bookId=BOOK001",
+							"host": ["{{baseUrl}}"],
+							"path": ["transaction", ""],
+							"query": [
+								{
+									"key": "bookId",
+									"value": "BOOK001"
+								}
+							]
+						},
+						"description": "根据账本ID获取交易列表"
+					},
+					"response": []
+				},
+				{
+					"name": "按日期范围获取交易",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"Response is an array\", function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData.data).to.be.an('array');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/transaction/?startDate=2024-01-01&endDate=2024-12-31",
+							"host": ["{{baseUrl}}"],
+							"path": ["transaction", ""],
+							"query": [
+								{
+									"key": "startDate",
+									"value": "2024-01-01"
+								},
+								{
+									"key": "endDate",
+									"value": "2024-12-31"
+								}
+							]
+						},
+						"description": "根据日期范围获取交易列表"
+					},
+					"response": []
+				},
+				{
+					"name": "更新交易",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"Transaction updated successfully\", function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData.message).to.include(\"成功\");",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"transaction\": {\n    \"description\": \"更新后的采购办公用品交易\"\n  },\n  \"splits\": [\n    {\n      \"accountId\": \"6001\",\n      \"amount\": -1200.00,\n      \"memo\": \"办公用品费用（更新）\"\n    },\n    {\n      \"accountId\": \"1001\",\n      \"amount\": 1200.00,\n      \"memo\": \"现金支付（更新）\"\n    }\n  ]\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/transaction/{{testTransactionId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["transaction", "{{testTransactionId}}"]
+						},
+						"description": "更新现有交易信息"
+					},
+					"response": []
+				},
+				{
+					"name": "删除交易",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"Delete success message\", function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData.message).to.include(\"删除成功\");",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/transaction/{{testTransactionId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["transaction", "{{testTransactionId}}"]
+						},
+						"description": "删除指定的交易记录"
+					},
+					"response": []
+				},
+				{
+					"name": "创建不平衡交易（测试错误处理）",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 400\", function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"",
+									"pm.test(\"Balance error message\", function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData.message).to.include(\"不平衡\");",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"transaction\": {\n    \"id\": \"TXN_INVALID\",\n    \"bookId\": \"BOOK001\",\n    \"description\": \"不平衡交易\",\n    \"currency\": \"CNY\"\n  },\n  \"splits\": [\n    {\n      \"accountId\": \"6001\",\n      \"amount\": -1000.00,\n      \"memo\": \"费用\"\n    },\n    {\n      \"accountId\": \"1001\",\n      \"amount\": -800.00,\n      \"memo\": \"支付不平衡\"\n    }\n  ]\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/transaction/add",
+							"host": ["{{baseUrl}}"],
+							"path": ["transaction", "add"]
+						},
+						"description": "测试创建不平衡交易时的错误处理"
+					},
+					"response": []
+				}
+			],
+			"description": "交易管理相关的API接口测试"
+		},
+		{
+			"name": "财务报表",
+			"item": [
+				{
+					"name": "生成资产负债表",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"Balance sheet structure is correct\", function () {",
+									"    const jsonData = pm.response.json();",
+									"    const data = jsonData.data;",
+									"    pm.expect(data).to.have.property('assets');",
+									"    pm.expect(data).to.have.property('liabilities');",
+									"    pm.expect(data).to.have.property('equities');",
+									"    pm.expect(data).to.have.property('totalAssets');",
+									"    pm.expect(data).to.have.property('totalLiabilities');",
+									"    pm.expect(data).to.have.property('totalEquities');",
+									"});",
+									"",
+									"pm.test(\"Balance sheet is balanced\", function () {",
+									"    const jsonData = pm.response.json();",
+									"    const data = jsonData.data;",
+									"    const totalAssets = data.totalAssets;",
+									"    const totalLiabilitiesAndEquity = data.totalLiabilities + data.totalEquities;",
+									"    pm.expect(Math.abs(totalAssets - totalLiabilitiesAndEquity)).to.be.below(0.01);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/balanceSheet/generate?bookId=BOOK001",
+							"host": ["{{baseUrl}}"],
+							"path": ["balanceSheet", "generate"],
+							"query": [
+								{
+									"key": "bookId",
+									"value": "BOOK001"
+								}
+							]
+						},
+						"description": "生成指定账本的资产负债表"
+					},
+					"response": []
+				},
+				{
+					"name": "生成指定日期的资产负债表",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"Report date is correct\", function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData.data.reportDate).to.eql(\"2024-01-31\");",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/balanceSheet/generate?bookId=BOOK001&date=2024-01-31",
+							"host": ["{{baseUrl}}"],
+							"path": ["balanceSheet", "generate"],
+							"query": [
+								{
+									"key": "bookId",
+									"value": "BOOK001"
+								},
+								{
+									"key": "date",
+									"value": "2024-01-31"
+								}
+							]
+						},
+						"description": "生成指定日期的资产负债表"
+					},
+					"response": []
+				},
+				{
+					"name": "获取科目余额表",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"Account balances structure is correct\", function () {",
+									"    const jsonData = pm.response.json();",
+									"    const data = jsonData.data;",
+									"    pm.expect(data).to.be.an('object');",
+									"    pm.expect(Object.keys(data).length).to.be.above(0);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/balanceSheet/accountBalances?bookId=BOOK001",
+							"host": ["{{baseUrl}}"],
+							"path": ["balanceSheet", "accountBalances"],
+							"query": [
+								{
+									"key": "bookId",
+									"value": "BOOK001"
+								}
+							]
+						},
+						"description": "获取指定账本的科目余额表"
+					},
+					"response": []
+				}
+			],
+			"description": "财务报表相关的API接口测试"
+		}
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					"// 设置全局变量",
+					"if (!pm.environment.get(\"baseUrl\")) {",
+					"    pm.environment.set(\"baseUrl\", \"http://localhost:8080/smartaccount\");",
+					"}",
+					"",
+					"// 清理或初始化测试数据",
+					"console.log(\"Starting test: \" + pm.info.requestName);"
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					"// 通用测试验证",
+					"if (pm.response.code >= 200 && pm.response.code < 300) {",
+					"    console.log(\"✓ \" + pm.info.requestName + \" - Success\");",
+					"} else {",
+					"    console.log(\"✗ \" + pm.info.requestName + \" - Failed (\" + pm.response.code + \")\");",
+					"}",
+					"",
+					"// 验证响应时间",
+					"pm.test(\"Response time is less than 2000ms\", function () {",
+					"    pm.expect(pm.response.responseTime).to.be.below(2000);",
+					"});",
+					"",
+					"// 验证响应头",
+					"pm.test(\"Content-Type is present\", function () {",
+					"    pm.response.to.have.header(\"Content-Type\");",
+					"});"
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "baseUrl",
+			"value": "http://localhost:8080/smartaccount",
+			"description": "API基础URL地址"
+		},
+		{
+			"key": "testAccountId",
+			"value": "",
+			"description": "测试用的账户ID"
+		},
+		{
+			"key": "testTransactionId",
+			"value": "",
+			"description": "测试用的交易ID"
+		}
+	]
+}

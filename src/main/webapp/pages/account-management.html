@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>会计科目管理 - 智慧财务系统</title>
+    <link rel="stylesheet" href="../static/css/account-management.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <!-- 页面头部 -->
+        <header class="header">
+            <div class="header-content">
+                <h1><i class="fas fa-chart-line"></i> 会计科目管理</h1>
+                <div class="user-info">
+                    <span id="current-user">管理员</span>
+                    <button class="logout-btn" onclick="logout()">
+                        <i class="fas fa-sign-out-alt"></i> 退出
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- 主要内容区域 -->
+        <main class="main-content">
+            <!-- 操作按钮区域 -->
+            <div class="action-bar">
+                <button class="btn btn-primary" onclick="openAddAccountModal()">
+                    <i class="fas fa-plus"></i> 新增科目
+                </button>
+                <button class="btn btn-secondary" onclick="refreshAccountList()">
+                    <i class="fas fa-sync-alt"></i> 刷新
+                </button>
+                <div class="search-box">
+                    <input type="text" id="search-input" placeholder="搜索科目名称或编码..." onkeyup="searchAccounts()">
+                    <i class="fas fa-search"></i>
+                </div>
+            </div>
+
+            <!-- 科目列表表格 -->
+            <div class="table-container">
+                <table class="account-table">
+                    <thead>
+                        <tr>
+                            <th>科目编号</th>
+                            <th>科目名称</th>
+                            <th>科目类型</th>
+                            <th>父级科目</th>
+                            <th>余额</th>
+                            <th>货币</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody id="account-tbody">
+                        <!-- 动态生成的科目数据 -->
+                    </tbody>
+                </table>
+                <div class="empty-state" id="empty-state" style="display: none;">
+                    <i class="fas fa-inbox"></i>
+                    <p>暂无科目数据</p>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- 新增/编辑科目模态框 -->
+    <div class="modal" id="account-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modal-title">新增科目</h3>
+                <button class="close-btn" onclick="closeModal()">&times;</button>
+            </div>
+            <form id="account-form" onsubmit="saveAccount(event)">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="account-name">科目名称 *</label>
+                        <input type="text" id="account-name" name="name" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="account-code">科目编码 *</label>
+                        <input type="text" id="account-code" name="code" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="account-type">科目类型 *</label>
+                        <select id="account-type" name="type" required>
+                            <option value="">请选择</option>
+                            <option value="ASSET">资产</option>
+                            <option value="LIABILITY">负债</option>
+                            <option value="EQUITY">所有者权益</option>
+                            <option value="REVENUE">收入</option>
+                            <option value="EXPENSE">费用</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="parent-account">父科目</label>
+                        <select id="parent-account" name="parentId">
+                            <option value="">无（顶级科目）</option>
+                            <!-- 动态生成父科目选项 -->
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="account-currency">货币 *</label>
+                        <select id="account-currency" name="currency" required>
+                            <option value="CNY">人民币 (CNY)</option>
+                            <option value="USD">美元 (USD)</option>
+                            <option value="EUR">欧元 (EUR)</option>
+                            <option value="GBP">英镑 (GBP)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="account-unit">最小单位</label>
+                        <input type="number" id="account-unit" name="minUnit" step="0.01" value="0.01" placeholder="0.01">
+                    </div>
+                </div>
+
+                <div class="form-group full-width">
+                    <label for="account-description">科目描述</label>
+                    <textarea id="account-description" name="description" rows="3" placeholder="请输入科目描述信息..."></textarea>
+                </div>
+
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal()">取消</button>
+                    <button type="submit" class="btn btn-primary">保存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 删除科目确认模态框 -->
+    <div class="modal" id="delete-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>删除科目</h3>
+                <button class="close-btn" onclick="closeDeleteModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p>确定要删除科目 <strong id="delete-account-name"></strong> 吗？</p>
+                <div id="has-transactions-warning" style="display: none;" class="warning-box">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <p>该科目存在交易记录，需要指定一个转移科目来处理现有交易。</p>
+                    <div class="form-group">
+                        <label for="transfer-account">转移科目 *</label>
+                        <select id="transfer-account" required>
+                            <option value="">请选择转移科目</option>
+                            <!-- 动态生成科目选项 -->
+                        </select>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-actions">
+                <button class="btn btn-secondary" onclick="closeDeleteModal()">取消</button>
+                <button class="btn btn-danger" onclick="confirmDelete()">确认删除</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 加载提示 -->
+    <div class="loading-overlay" id="loading">
+        <div class="loading-spinner">
+            <i class="fas fa-spinner fa-spin"></i>
+            <p>加载中...</p>
+        </div>
+    </div>
+
+    <!-- 提示消息 -->
+    <div class="toast" id="toast">
+        <div class="toast-content">
+            <i class="fas fa-check-circle"></i>
+            <span id="toast-message">操作成功</span>
+        </div>
+    </div>
+
+    <!-- 引入JavaScript文件 -->
+    <script src="../lib/axios.min.js"></script>
+    <script src="../static/js/account-management.js?v=2.0"></script>
+</body>
+</html>

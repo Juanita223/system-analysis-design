@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>供应商管理 - 小微企业财务管理系统</title>
+    <link rel="stylesheet" href="../../../smartaccount-frontend/static/dashboard.css">
+    <link rel="stylesheet" href="../../../smartaccount-frontend/static/css/supplier-management.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <!-- 顶部导航栏 -->
+        <header class="header">
+            <div class="header-content">
+                <div class="logo">
+                    <h1>财务管理系统</h1>
+                </div>
+                <nav class="nav">
+                    <ul>
+                        <li><a href="../../../smartaccount-frontend/static/dashboard.html">首页</a></li>
+                        <li><a href="account-management.html">会计科目</a></li>
+                        <li><a href="transaction-posting.html">交易过账</a></li>
+                        <li><a href="reconciliation.html">对账管理</a></li>
+                        <li><a href="balance-sheet.html">资产负债表</a></li>
+                        <li><a href="supplier-management.html" class="active">供应商管理</a></li>
+                        <li><a href="purchase-order.html">采购订单</a></li>
+                        <li><a href="customer-management.html">客户管理</a></li>
+                        <li><a href="sales-invoice.html">销售单据</a></li>
+                    </ul>
+                </nav>
+                <div class="user-info">
+                    <span id="currentUser">管理员</span>
+                    <a href="login.html" id="logoutBtn">退出</a>
+                </div>
+            </div>
+        </header>
+
+        <!-- 主要内容区域 -->
+        <main class="main-content">
+            <div class="page-header">
+                <h2><i class="fas fa-truck"></i> 供应商管理</h2>
+                <p>管理供应商信息，维护供应商数据库</p>
+            </div>
+
+            <!-- 工具栏 -->
+            <section class="toolbar">
+                <div class="toolbar-left">
+                    <button id="addSupplierBtn" class="btn btn-primary">
+                        <i class="fas fa-plus"></i> 新增供应商
+                    </button>
+                    <button id="refreshBtn" class="btn btn-secondary">
+                        <i class="fas fa-sync-alt"></i> 刷新
+                    </button>
+                </div>
+                <div class="toolbar-right">
+                    <div class="search-box">
+                        <input type="text" id="searchInput" placeholder="搜索供应商名称、联系人...">
+                        <button id="searchBtn" class="btn btn-secondary">
+                            <i class="fas fa-search"></i>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 供应商统计 -->
+            <section class="supplier-stats">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-building"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-number" id="totalSuppliers">0</div>
+                            <div class="stat-label">供应商总数</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-user-check"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-number" id="activeSuppliers">0</div>
+                            <div class="stat-label">活跃供应商</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-calendar-plus"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-number" id="newSuppliers">0</div>
+                            <div class="stat-label">本月新增</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-exclamation-triangle"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-number" id="pendingSuppliers">0</div>
+                            <div class="stat-label">待完善信息</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 供应商列表 -->
+            <section class="supplier-list">
+                <div class="list-header">
+                    <h3><i class="fas fa-list"></i> 供应商列表</h3>
+                    <div class="list-actions">
+                        <button id="exportBtn" class="btn btn-secondary">
+                            <i class="fas fa-download"></i> 导出
+                        </button>
+                        <button id="importBtn" class="btn btn-secondary">
+                            <i class="fas fa-upload"></i> 导入
+                        </button>
+                    </div>
+                </div>
+
+                <div class="table-container">
+                    <table id="supplierTable" class="supplier-table">
+                        <thead>
+                            <tr>
+                                <th width="80">供应商ID</th>
+                                <th>公司名称</th>
+                                <th>联络人</th>
+                                <th>地址</th>
+                                <th>电话</th>
+                                <th>邮箱</th>
+                                <th width="120">操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="supplierTableBody">
+                            <!-- 供应商数据将动态加载 -->
+                        </tbody>
+                    </table>
+                    <div class="empty-state" id="emptyState" style="display: none;">
+                        <i class="fas fa-users"></i>
+                        <h4>暂无供应商数据</h4>
+                        <p>点击"新增供应商"按钮添加第一个供应商</p>
+                    </div>
+                </div>
+
+                <!-- 分页控制 -->
+                <div class="pagination" id="pagination">
+                    <button id="prevPage" class="btn btn-secondary" disabled>上一页</button>
+                    <span id="pageInfo">第 1 页，共 1 页</span>
+                    <button id="nextPage" class="btn btn-secondary" disabled>下一页</button>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- 供应商表单模态框 -->
+    <div class="modal" id="supplierModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalTitle"><i class="fas fa-building"></i> 新增供应商</h3>
+                <span class="close">&times;</span>
+            </div>
+            <form id="supplierForm" class="modal-body">
+                <input type="hidden" id="supplierId">
+
+                <div class="form-row">
+                    <div class="form-item">
+                        <label for="companyName">
+                            <i class="fas fa-building"></i> 公司名称 <span class="required">*</span>
+                        </label>
+                        <input type="text" id="companyName" name="companyName" required>
+                        <div class="form-hint">请输入供应商的法定名称</div>
+                    </div>
+                    <div class="form-item">
+                        <label for="contactName">
+                            <i class="fas fa-user"></i> 联络人 <span class="required">*</span>
+                        </label>
+                        <input type="text" id="contactName" name="contactName" required>
+                        <div class="form-hint">主要联系人姓名</div>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-item">
+                        <label for="address">
+                            <i class="fas fa-map-marker-alt"></i> 地址
+                        </label>
+                        <input type="text" id="address" name="address">
+                        <div class="form-hint">供应商详细地址</div>
+                    </div>
+                    <div class="form-item">
+                        <label for="phone">
+                            <i class="fas fa-phone"></i> 电话 <span class="required">*</span>
+                        </label>
+                        <input type="tel" id="phone" name="phone" required>
+                        <div class="form-hint">联系电话</div>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-item">
+                        <label for="fax">
+                            <i class="fas fa-fax"></i> 传真
+                        </label>
+                        <input type="tel" id="fax" name="fax">
+                        <div class="form-hint">传真号码</div>
+                    </div>
+                    <div class="form-item">
+                        <label for="email">
+                            <i class="fas fa-envelope"></i> 邮箱
+                        </label>
+                        <input type="email" id="email" name="email">
+                        <div class="form-hint">电子邮箱地址</div>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-item full-width">
+                        <label for="description">
+                            <i class="fas fa-info-circle"></i> 说明
+                        </label>
+                        <textarea id="description" name="description" rows="3"></textarea>
+                        <div class="form-hint">供应商备注信息、业务范围等</div>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-item">
+                        <label for="creditLimit">
+                            <i class="fas fa-credit-card"></i> 信用额度
+                        </label>
+                        <input type="number" id="creditLimit" name="creditLimit" step="0.01" min="0">
+                        <div class="form-hint">供应商信用额度（元）</div>
+                    </div>
+                    <div class="form-item">
+                        <label for="paymentTerms">
+                            <i class="fas fa-clock"></i> 付款条件
+                        </label>
+                        <select id="paymentTerms" name="paymentTerms">
+                            <option value="">请选择</option>
+                            <option value="COD">货到付款</option>
+                            <option value="NET15">15天</option>
+                            <option value="NET30">30天</option>
+                            <option value="NET60">60天</option>
+                            <option value="NET90">90天</option>
+                        </select>
+                        <div class="form-hint">付款账期</div>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-item">
+                        <label for="bankAccount">
+                            <i class="fas fa-university"></i> 开户银行
+                        </label>
+                        <input type="text" id="bankAccount" name="bankAccount">
+                        <div class="form-hint">开户银行名称</div>
+                    </div>
+                    <div class="form-item">
+                        <label for="accountNumber">
+                            <i class="fas fa-credit-card"></i> 银行账号
+                        </label>
+                        <input type="text" id="accountNumber" name="accountNumber">
+                        <div class="form-hint">银行账号</div>
+                    </div>
+                </div>
+            </form>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" id="cancelBtn">取消</button>
+                <button type="submit" form="supplierForm" class="btn btn-primary">
+                    <i class="fas fa-save"></i> 保存
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 确认删除对话框 -->
+    <div class="modal" id="deleteConfirmModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-exclamation-triangle text-warning"></i> 确认删除</h3>
+                <span class="close">&times;</span>
+            </div>
+            <div class="modal-body">
+                <p>确定要删除供应商 <strong id="deleteSupplierName"></strong> 吗？</p>
+                <div class="warning-box">
+                    <i class="fas fa-info-circle"></i>
+                    <span>删除后无法恢复，请谨慎操作</span>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="cancelDelete">取消</button>
+                <button class="btn btn-danger" id="confirmDelete">
+                    <i class="fas fa-trash"></i> 确认删除
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 供应商详情模态框 -->
+    <div class="modal" id="supplierDetailModal">
+        <div class="modal-content modal-large">
+            <div class="modal-header">
+                <h3><i class="fas fa-building"></i> 供应商详情</h3>
+                <span class="close">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="supplier-detail">
+                    <div class="detail-section">
+                        <h4><i class="fas fa-info-circle"></i> 基本信息</h4>
+                        <div class="detail-grid">
+                            <div class="detail-item">
+                                <label>供应商ID：</label>
+                                <span id="detailId"></span>
+                            </div>
+                            <div class="detail-item">
+                                <label>公司名称：</label>
+                                <span id="detailCompanyName"></span>
+                            </div>
+                            <div class="detail-item">
+                                <label>联络人：</label>
+                                <span id="detailContactName"></span>
+                            </div>
+                            <div class="detail-item">
+                                <label>地址：</label>
+                                <span id="detailAddress"></span>
+                            </div>
+                            <div class="detail-item">
+                                <label>电话：</label>
+                                <span id="detailPhone"></span>
+                            </div>
+                            <div class="detail-item">
+                                <label>传真：</label>
+                                <span id="detailFax"></span>
+                            </div>
+                            <div class="detail-item">
+                                <label>邮箱：</label>
+                                <span id="detailEmail"></span>
+                            </div>
+                            <div class="detail-item">
+                                <label>说明：</label>
+                                <span id="detailDescription"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="detail-section">
+                        <h4><i class="fas fa-money-check-alt"></i> 财务信息</h4>
+                        <div class="detail-grid">
+                            <div class="detail-item">
+                                <label>信用额度：</label>
+                                <span id="detailCreditLimit"></span>
+                            </div>
+                            <div class="detail-item">
+                                <label>付款条件：</label>
+                                <span id="detailPaymentTerms"></span>
+                            </div>
+                            <div class="detail-item">
+                                <label>开户银行：</label>
+                                <span id="detailBankAccount"></span>
+                            </div>
+                            <div class="detail-item">
+                                <label>银行账号：</label>
+                                <span id="detailAccountNumber"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="detail-section">
+                        <h4><i class="fas fa-history"></i> 业务记录</h4>
+                        <div class="business-records">
+                            <!-- 业务记录将动态加载 -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="closeDetailBtn">关闭</button>
+                <button class="btn btn-primary" id="editSupplierBtn">
+                    <i class="fas fa-edit"></i> 编辑
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 加载提示 -->
+    <div class="loading-overlay" id="loading">
+        <div class="loading-spinner">
+            <i class="fas fa-spinner fa-spin"></i>
+            <p>加载中...</p>
+        </div>
+    </div>
+
+    <!-- 提示消息 -->
+    <div class="toast" id="toast">
+        <div class="toast-content">
+            <i class="fas fa-check-circle"></i>
+            <span id="toast-message">操作成功</span>
+        </div>
+    </div>
+
+    <!-- 提示消息 -->
+    <div id="message" class="message"></div>
+
+    <!-- 引入JavaScript文件 -->
+    <script src="../lib/axios.min.js"></script>
+    <script src="../../../smartaccount-frontend/static/js/supplier-management.js"></script>
+</body>
+</html>

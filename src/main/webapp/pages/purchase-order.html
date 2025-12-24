@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>采购订单 - 小微企业财务管理系统</title>
+    <link rel="stylesheet" href="../../../smartaccount-frontend/static/dashboard.css">
+    <link rel="stylesheet" href="../../../smartaccount-frontend/static/css/purchase-order.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <!-- 顶部导航栏 -->
+        <header class="header">
+            <div class="header-content">
+                <div class="logo">
+                    <h1>财务管理系统</h1>
+                </div>
+                <nav class="nav">
+                    <ul>
+                        <li><a href="../../../smartaccount-frontend/static/dashboard.html">首页</a></li>
+                        <li><a href="account-management.html">会计科目</a></li>
+                        <li><a href="transaction-posting.html">交易过账</a></li>
+                        <li><a href="reconciliation.html">对��管理</a></li>
+                        <li><a href="balance-sheet.html">资产负债表</a></li>
+                        <li><a href="supplier-management.html">供应商管理</a></li>
+                        <li><a href="purchase-order.html" class="active">采购订单</a></li>
+                        <li><a href="customer-management.html">客户管理</a></li>
+                        <li><a href="sales-invoice.html">销售单据</a></li>
+                    </ul>
+                </nav>
+                <div class="user-info">
+                    <span id="currentUser">管理员</span>
+                    <a href="login.html" id="logoutBtn">退出</a>
+                </div>
+            </div>
+        </header>
+
+        <!-- 主要内容区域 -->
+        <main class="main-content">
+            <div class="page-header">
+                <h2><i class="fas fa-shopping-cart"></i> 采购订单管理</h2>
+                <p>创建和管理采购订单，跟踪采购流程</p>
+            </div>
+
+            <!-- 采购订单表单 -->
+            <section class="order-form-section">
+                <div class="form-header">
+                    <h3><i class="fas fa-file-invoice"></i> 新建采购订单</h3>
+                    <div class="form-actions">
+                        <button id="clearFormBtn" class="btn btn-secondary">
+                            <i class="fas fa-eraser"></i> 清空表单
+                        </button>
+                        <button id="saveOrderBtn" class="btn btn-primary">
+                            <i class="fas fa-save"></i> 保存订单
+                        </button>
+                    </div>
+                </div>
+
+                <form id="purchaseOrderForm" class="order-form">
+                    <!-- 供应商信息 -->
+                    <div class="form-section">
+                        <h4><i class="fas fa-truck"></i> 供应商信息</h4>
+                        <div class="form-row">
+                            <div class="form-item">
+                                <label for="supplierSelect">
+                                    <i class="fas fa-building"></i> 选择供应商 <span class="required">*</span>
+                                </label>
+                                <div class="supplier-select-container">
+                                    <select id="supplierSelect" name="supplierId" required>
+                                        <option value="">请选择供应商</option>
+                                    </select>
+                                    <button type="button" id="addSupplierBtn" class="btn btn-secondary btn-sm">
+                                        <i class="fas fa-plus"></i> 新增供应商
+                                    </button>
+                                </div>
+                                <div class="form-hint">选择现有供应商或新增供应商</div>
+                            </div>
+                            <div class="form-item" id="supplierInfo" style="display: none;">
+                                <div class="supplier-details">
+                                    <div class="detail-row">
+                                        <span class="label">联系人：</span>
+                                        <span class="value" id="supplierContact">-</span>
+                                    </div>
+                                    <div class="detail-row">
+                                        <span class="label">电话：</span>
+                                        <span class="value" id="supplierPhone">-</span>
+                                    </div>
+                                    <div class="detail-row">
+                                        <span class="label">付款条件：</span>
+                                        <span class="value" id="supplierPaymentTerms">-</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 订单基本信息 -->
+                    <div class="form-section">
+                        <h4><i class="fas fa-info-circle"></i> 订单信息</h4>
+                        <div class="form-row">
+                            <div class="form-item">
+                                <label for="purchaseOrderId">
+                                    <i class="fas fa-hashtag"></i> 订单编号
+                                </label>
+                                <input type="text" id="purchaseOrderId" name="orderId" readonly>
+                                <div class="form-hint">系统自动生成</div>
+                            </div>
+                            <div class="form-item">
+                                <label for="purchaseDate">
+                                    <i class="fas fa-calendar"></i> 采购日期 <span class="required">*</span>
+                                </label>
+                                <input type="date" id="purchaseDate" name="purchaseDate" required>
+                                <div class="form-hint">选择采购日期</div>
+                            </div>
+                            <div class="form-item">
+                                <label for="projectId">
+                                    <i class="fas fa-project-diagram"></i> 项目
+                                </label>
+                                <input type="text" id="projectId" name="project" placeholder="请输入项目名称">
+                                <div class="form-hint">关联的项目名称</div>
+                            </div>
+                            <div class="form-item">
+                                <label for="paymentTerms">
+                                    <i class="fas fa-clock"></i> 账期 <span class="required">*</span>
+                                </label>
+                                <select id="paymentTerms" name="paymentTerms" required>
+                                    <option value="">请选择账期</option>
+                                    <option value="COD">货到付款</option>
+                                    <option value="NET15">15天</option>
+                                    <option value="NET30">30天</option>
+                                    <option value="NET60">60天</option>
+                                    <option value="NET90">90天</option>
+                                </select>
+                                <div class="form-hint">付款账期</div>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-item full-width">
+                                <label for="description">
+                                    <i class="fas fa-comment"></i> 说明
+                                </label>
+                                <textarea id="description" name="description" rows="2" placeholder="请输入订单说明"></textarea>
+                                <div class="form-hint">订单备注信息</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 订单项目 -->
+                    <div class="form-section">
+                        <div class="section-header">
+                            <h4><i class="fas fa-list"></i> 订单项目</h4>
+                            <button type="button" id="addOrderItemBtn" class="btn btn-success btn-sm">
+                                <i class="fas fa-plus"></i> 添加订单项
+                            </button>
+                        </div>
+                        <div class="items-container">
+                            <div class="items-header">
+                                <div class="item-header-cell product">产品/服务</div>
+                                <div class="item-header-cell quantity">数量</div>
+                                <div class="item-header-cell unit-price">单价</div>
+                                <div class="item-header-cell tax-rate">税率</div>
+                                <div class="item-header-cell tax-amount">税额</div>
+                                <div class="item-header-cell total-amount">小计</div>
+                                <div class="item-header-cell expense-account">支出科目</div>
+                                <div class="item-header-cell actions">操作</div>
+                            </div>
+                            <div id="orderItemsContainer" class="items-list">
+                                <!-- 订单项目将动态添加到这里 -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 订单汇总 -->
+                    <div class="form-section summary-section">
+                        <h4><i class="fas fa-calculator"></i> 订单汇总</h4>
+                        <div class="summary-grid">
+                            <div class="summary-item">
+                                <label>订单总金额：</label>
+                                <span class="value" id="totalAmount">¥0.00</span>
+                            </div>
+                            <div class="summary-item">
+                                <label>总税额：</label>
+                                <span class="value" id="totalTaxAmount">¥0.00</span>
+                            </div>
+                            <div class="summary-item">
+                                <label>含税总金额：</label>
+                                <span class="value total" id="totalIncludingTax">¥0.00</span>
+                            </div>
+                            <div class="summary-item">
+                                <label>付款条件：</label>
+                                <span class="value" id="paymentTermsDisplay">-</span>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </section>
+
+            <!-- 采购订单列表 -->
+            <section class="order-list-section">
+                <div class="list-header">
+                    <h3><i class="fas fa-list"></i> 采购订单列表</h3>
+                    <div class="list-controls">
+                        <div class="search-box">
+                            <input type="text" id="searchInput" placeholder="搜索订单编号、供应商...">
+                            <button id="searchBtn" class="btn btn-secondary">
+                                <i class="fas fa-search"></i>
+                            </button>
+                        </div>
+                        <div class="filter-controls">
+                            <select id="statusFilter">
+                                <option value="">所有状态</option>
+                                <option value="pending">待审核</option>
+                                <option value="approved">已审核</option>
+                                <option value="rejected">已拒绝</option>
+                                <option value="completed">已完成</option>
+                            </select>
+                            <select id="dateFilter">
+                                <option value="">所有日期</option>
+                                <option value="today">今天</option>
+                                <option value="week">本周</option>
+                                <option value="month">本月</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="table-container">
+                    <table class="order-table">
+                        <thead>
+                            <tr>
+                                <th>订单编号</th>
+                                <th>供应商</th>
+                                <th>采购日期</th>
+                                <th>项目</th>
+                                <th>订单金额</th>
+                                <th>状态</th>
+                                <th>账期</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="orderTableBody">
+                            <!-- 订单数据将动态加载 -->
+                        </tbody>
+                    </table>
+                    <div class="empty-state" id="emptyState" style="display: none;">
+                        <i class="fas fa-shopping-cart"></i>
+                        <h4>暂无采购订单</h4>
+                        <p>创建第一个采购订单开始管理您的采购流程</p>
+                    </div>
+                </div>
+
+                <!-- 分页控制 -->
+                <div class="pagination" id="pagination">
+                    <button id="prevPage" class="btn btn-secondary" disabled>上一页</button>
+                    <span id="pageInfo">第 1 页，共 1 页</span>
+                    <button id="nextPage" class="btn btn-secondary" disabled>下一页</button>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- 订单详情模态框 -->
+    <div class="modal" id="orderDetailModal">
+        <div class="modal-content modal-large">
+            <div class="modal-header">
+                <h3><i class="fas fa-file-invoice"></i> 采购订单详情</h3>
+                <span class="close">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div id="orderDetailContent">
+                    <!-- 订单详情将动态加载 -->
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="closeDetailBtn">关闭</button>
+                <button class="btn btn-warning" id="editOrderBtn">
+                    <i class="fas fa-edit"></i> 编辑订单
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 加载提示 -->
+    <div class="loading-overlay" id="loading">
+        <div class="loading-spinner">
+            <i class="fas fa-spinner fa-spin"></i>
+            <p>加载中...</p>
+        </div>
+    </div>
+
+    <!-- 提示消息 -->
+    <div class="toast" id="toast">
+        <div class="toast-content">
+            <i class="fas fa-check-circle"></i>
+            <span id="toast-message">操作成功</span>
+        </div>
+    </div>
+
+    <!-- 提示消息 -->
+    <div id="message" class="message"></div>
+
+    <!-- 引入JavaScript文件 -->
+    <script src="../lib/axios.min.js"></script>
+    <script src="../../../smartaccount-frontend/static/js/purchase-order.js"></script>
+</body>
+</html>

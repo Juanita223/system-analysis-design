@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>交易过账 - 小微企业财务管理系统</title>
+    <link rel="stylesheet" href="../../../smartaccount-frontend/static/dashboard.css">
+    <link rel="stylesheet" href="../../../smartaccount-frontend/static/css/transaction-posting.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <!-- 顶部导航栏 -->
+        <header class="header">
+            <div class="header-content">
+                <div class="logo">
+                    <h1>财务管理系统</h1>
+                </div>
+                <nav class="nav">
+                    <ul>
+                        <li><a href="../../../smartaccount-frontend/static/dashboard.html">首页</a></li>
+                        <li><a href="account-management.html">会计科目</a></li>
+                        <li><a href="transaction-posting.html" class="active">交易过账</a></li>
+                        <li><a href="reconciliation.html">对账管理</a></li>
+                        <li><a href="balance-sheet.html">资产负债表</a></li>
+                        <li><a href="supplier-management.html">供应商管理</a></li>
+                        <li><a href="purchase-order.html">采购订单</a></li>
+                        <li><a href="customer-management.html">客户管理</a></li>
+                        <li><a href="sales-invoice.html">销售单据</a></li>
+                    </ul>
+                </nav>
+                <div class="user-info">
+                    <span id="currentUser">管理员</span>
+                    <a href="login.html" id="logoutBtn">退出</a>
+                </div>
+            </div>
+        </header>
+
+        <!-- 主要内容区域 -->
+        <main class="main-content">
+            <div class="page-header">
+                <h2><i class="fas fa-file-invoice-dollar"></i> 交易过账</h2>
+                <p>将未过账的交易生成分录并过账到总账</p>
+                <div class="header-actions">
+                    <button class="btn btn-secondary" onclick="refreshTransactions()">
+                        <i class="fas fa-sync-alt"></i> 刷新
+                    </button>
+                </div>
+            </div>
+
+            <!-- 筛选和搜索区域 -->
+            <div class="filter-section">
+                <div class="filter-row">
+                    <div class="filter-item">
+                        <label for="dateFrom">开始日期:</label>
+                        <input type="date" id="dateFrom">
+                    </div>
+                    <div class="filter-item">
+                        <label for="dateTo">结束日期:</label>
+                        <input type="date" id="dateTo">
+                    </div>
+                    <div class="filter-item">
+                        <label for="customerSupplier">客户/供应商:</label>
+                        <select id="customerSupplier">
+                            <option value="">全部</option>
+                        </select>
+                    </div>
+                    <div class="filter-item">
+                        <label for="transactionType">交易类型:</label>
+                        <select id="transactionType">
+                            <option value="">全部</option>
+                            <option value="purchase">采购</option>
+                            <option value="sales">销售</option>
+                        </select>
+                    </div>
+                    <div class="filter-item">
+                        <button id="searchBtn" class="btn btn-primary">搜索</button>
+                        <button id="resetBtn" class="btn btn-secondary">重置</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 待过账交易列表 -->
+            <div class="transactions-section">
+                <div class="section-header">
+                    <h3><i class="fas fa-clock"></i> 待过账交易</h3>
+                    <span class="transaction-count">共 <span id="totalCount">0</span> 条记录</span>
+                </div>
+
+                <div class="table-container">
+                    <table id="transactionsTable" class="transactions-table">
+                        <thead>
+                            <tr>
+                                <th class="checkbox-col">
+                                    <input type="checkbox" id="selectAll">
+                                </th>
+                                    <th>日期</th>
+                                    <th>供应商/客户</th>
+                                    <th>项目</th>
+                                    <th>账期</th>
+                                    <th>产品/服务</th>
+                                    <th>数量</th>
+                                    <th>单价</th>
+                                    <th>总金额</th>
+                                    <th>类型</th>
+                                    <th>状态</th>
+                                </tr>
+                            </thead>
+                            <tbody id="transactionsBody">
+                                <!-- 动态生成的交易数据 -->
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- 分页控制 -->
+                    <div class="pagination">
+                        <button id="prevPage" class="btn btn-secondary" disabled>上一页</button>
+                        <span id="pageInfo">第 1 页，共 1 页</span>
+                        <button id="nextPage" class="btn btn-secondary" disabled>下一页</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 分录编辑区域 -->
+            <div class="journal-section">
+                <div class="section-header">
+                    <h3><i class="fas fa-edit"></i> 分录编辑</h3>
+                    <div class="journal-actions">
+                        <button id="addEntryBtn" class="btn btn-primary" disabled>添加分录行</button>
+                        <button id="clearEntryBtn" class="btn btn-secondary" disabled>清空分录</button>
+                    </div>
+                </div>
+
+                <!-- 选中的交易信息 -->
+                <div id="selectedTransactionInfo" class="selected-transaction-info" style="display: none;">
+                    <h4>选中交易信息</h4>
+                    <div class="info-grid">
+                        <div class="info-item">
+                            <label>交易编号:</label>
+                            <span id="selectedTransNo"></span>
+                        </div>
+                        <div class="info-item">
+                            <label>客户/供应商:</label>
+                            <span id="selectedCustomer"></span>
+                        </div>
+                        <div class="info-item">
+                            <label>总金额:</label>
+                            <span id="selectedAmount"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 分录表格 -->
+                <div class="journal-table-container">
+                    <table id="journalTable" class="journal-table">
+                        <thead>
+                            <tr>
+                                <th>科目编号</th>
+                                <th>科目名称</th>
+                                <th>借方金额</th>
+                                <th>贷方金额</th>
+                                <th>摘要</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="journalBody">
+                            <!-- 分录行将通过JavaScript动态添加 -->
+                        </tbody>
+                        <tfoot>
+                            <tr class="total-row">
+                                <td colspan="2">合计</td>
+                                <td class="debit-total">¥<span id="totalDebit">0.00</span></td>
+                                <td class="credit-total">¥<span id="totalCredit">0.00</span></td>
+                                <td colspan="2"></td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+
+                <!-- 过账按钮 -->
+                <div class="posting-actions">
+                    <div class="balance-info">
+                        <span id="balanceStatus" class="balance-status"></span>
+                    </div>
+                    <button id="postBtn" class="btn btn-success" disabled>
+                        <i class="icon-post"></i>生成分录并过账
+                    </button>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- 加载提示 -->
+    <div class="loading-overlay" id="loading">
+        <div class="loading-spinner">
+            <i class="fas fa-spinner fa-spin"></i>
+            <p>加载中...</p>
+        </div>
+    </div>
+
+    <!-- 提示消息 -->
+    <div class="toast" id="toast">
+        <div class="toast-content">
+            <i class="fas fa-check-circle"></i>
+            <span id="toast-message">操作成功</span>
+        </div>
+    </div>
+
+    <!-- 引入JavaScript文件 -->
+    <script src="../lib/axios.min.js"></script>
+    <script src="../../../smartaccount-frontend/static/js/transaction-posting.js"></script>
+</body>
+</html>
